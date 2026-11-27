@@ -9,8 +9,8 @@ authors:
 license: Apache-2.0
 repository-code: "https://github.com/Okrim-007/karpenko-goldbach-lukasiewicz-lean"
 doi: "10.5281/zenodo.24585427"
-version: "v22"
-date-released: "2026-11-24"
+version: "v22.2"
+date-released: "2026-11-27"
 preferred-citation:
   type: article
   title: "Tautologies, the liar, and powers of two in a Goldbach-type Łukasiewicz matrix"
