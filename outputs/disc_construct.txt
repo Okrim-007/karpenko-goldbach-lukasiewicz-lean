@@ -1,0 +1,9 @@
+# command: python disc_construct.py
+n=4: m ima svojstva jedinice: True
+  |T1| (ili dosegnuto) = 300
+  χ_0: DA  ~((x → ~x) → (~(~x → x) → (~x → x)))
+  χ_1: DA  ((~(x → ~x) → (x → (~x → x))) → ~(~(x → ~x) → (x → (~x → x))))
+  χ_2: DA  ~(~((~x → x) → ~(~x → x)) → ((x → ~x) → ~(x → ~x)))
+  χ_3: DA  ((~(~x → x) → (~x → (x → x))) → ~(~(~x → x) → (~x → (x → x))))
+  χ_4: DA  ~((~x → x) → (~(x → ~x) → (x → ~x)))
+# exit code: 0

@@ -1,0 +1,8 @@
+# command: python gorbatov_family.py 140
+Ł: parni n ∈ [4,140], bridova 0, kromatski broj 1
+∅: parni n ∈ [4,140], bridova 0, kromatski broj 1
+G: parni n ∈ [4,140], bridova 117, kromatski broj 5
+   svi bridovi su parovi djeljivosti: True
+   iznimke: []
+   predviđeni bridovi = stvarni: True; |pred − E| = 0, |E − pred| = 0
+# exit code: 0

@@ -1,0 +1,12 @@
+# command: python quasiprimal.py
+n= 2: netrivijalni unutarnji izomorfizmi G: []  | isti kao ∅: True
+n= 3: netrivijalni unutarnji izomorfizmi G: [((1, 2), (2, 1)), ((0, 1, 2, 3), (0, 2, 1, 3))]  | isti kao ∅: True
+n= 4: netrivijalni unutarnji izomorfizmi G: []  | isti kao ∅: True
+n= 5: netrivijalni unutarnji izomorfizmi G: []  | isti kao ∅: True
+n= 6: netrivijalni unutarnji izomorfizmi G: [((2, 4), (4, 2)), ((0, 2, 4, 6), (0, 4, 2, 6))]  | isti kao ∅: True
+n= 7: netrivijalni unutarnji izomorfizmi G: []  | isti kao ∅: True
+n= 8: netrivijalni unutarnji izomorfizmi G: []  | isti kao ∅: True
+n= 9: netrivijalni unutarnji izomorfizmi G: [((3, 6), (6, 3)), ((0, 3, 6, 9), (0, 6, 3, 9))]  | isti kao ∅: True
+n=10: netrivijalni unutarnji izomorfizmi G: []  | isti kao ∅: True
+# STOPPED after 180 s (output above is partial)
+# exit code: 124

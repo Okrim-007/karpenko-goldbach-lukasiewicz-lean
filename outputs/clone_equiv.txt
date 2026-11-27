@@ -1,0 +1,23 @@
+# command: python clone_equiv.py
+n= 4: isti podsvemiri G/∅: True
+n= 6: isti podsvemiri G/∅: True
+n= 8: isti podsvemiri G/∅: True
+n=10: isti podsvemiri G/∅: True
+n=12: isti podsvemiri G/∅: True
+n=14: isti podsvemiri G/∅: True
+n=16: isti podsvemiri G/∅: True
+n= 4 K=1: G iz ∅ (razl, test, loše) (0, 0, 0);  ∅ iz G (0, 0, 0)
+n= 4 K=2: G iz ∅ (razl, test, loše) (0, 0, 0);  ∅ iz G (0, 0, 0)
+n= 6 K=1: G iz ∅ (razl, test, loše) (0, 0, 0);  ∅ iz G (0, 0, 0)
+n= 6 K=2: G iz ∅ (razl, test, loše) (0, 0, 0);  ∅ iz G (0, 0, 0)
+n= 8 K=1: G iz ∅ (razl, test, loše) (1, 1, 0);  ∅ iz G (1, 1, 0)
+n= 8 K=2: G iz ∅ (razl, test, loše) (1, 81, 0);  ∅ iz G (1, 81, 0)
+n=10 K=1: G iz ∅ (razl, test, loše) (1, 1, 0);  ∅ iz G (1, 1, 0)
+n=10 K=2: G iz ∅ (razl, test, loše) (1, 121, 0);  ∅ iz G (1, 121, 0)
+n=12 K=1: G iz ∅ (razl, test, loše) (1, 1, 0);  ∅ iz G (1, 1, 0)
+n=12 K=2: G iz ∅ (razl, test, loše) (1, 169, 0);  ∅ iz G (1, 169, 0)
+n=14 K=1: G iz ∅ (razl, test, loše) (1, 1, 0);  ∅ iz G (1, 1, 0)
+n=14 K=2: G iz ∅ (razl, test, loše) (1, 225, 0);  ∅ iz G (1, 225, 0)
+n=16 K=1: G iz ∅ (razl, test, loše) (2, 2, 0);  ∅ iz G (2, 2, 0)
+# STOPPED after 180 s (output above is partial)
+# exit code: 124

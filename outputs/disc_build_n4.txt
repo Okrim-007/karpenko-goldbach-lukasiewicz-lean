@@ -1,0 +1,3 @@
+# command: python disc_build.py 4
+n=4: diskriminator ispravan na svih 125 trojki: True; veličina formule 514
+# exit code: 0

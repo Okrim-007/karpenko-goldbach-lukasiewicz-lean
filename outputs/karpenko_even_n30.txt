@@ -1,0 +1,16 @@
+# command: python karpenko_even.py 31
+n= 4: (Ee) = Luk-> ? True   odstupanja=0  primjer=[]
+n= 6: (Ee) = Luk-> ? True   odstupanja=0  primjer=[]
+n= 8: (Ee) = Luk-> ? True   odstupanja=0  primjer=[]
+n=10: (Ee) = Luk-> ? True   odstupanja=0  primjer=[]
+n=12: (Ee) = Luk-> ? True   odstupanja=0  primjer=[]
+n=14: (Ee) = Luk-> ? True   odstupanja=0  primjer=[]
+n=16: (Ee) = Luk-> ? True   odstupanja=0  primjer=[]
+n=18: (Ee) = Luk-> ? True   odstupanja=0  primjer=[]
+n=20: (Ee) = Luk-> ? True   odstupanja=0  primjer=[]
+n=22: (Ee) = Luk-> ? True   odstupanja=0  primjer=[]
+n=24: (Ee) = Luk-> ? True   odstupanja=0  primjer=[]
+n=26: (Ee) = Luk-> ? True   odstupanja=0  primjer=[]
+n=28: (Ee) = Luk-> ? True   odstupanja=0  primjer=[]
+n=30: (Ee) = Luk-> ? True   odstupanja=0  primjer=[]
+# exit code: 0

@@ -1,0 +1,22 @@
+# command: python jevons_type.py
+n=60: |S_n| = 12 (r(n) = 6), |jedinice| = 16
+   d | n :    2    4    6   10   12   20   30
+   Goldb.:   14   12   12    6   14    4    4
+   slučaj:   13   13   13    4   13    4    4
+n=64: |S_n| = 10 (r(n) = 5), |jedinice| = 32
+   d | n :    2    4    8   16   32
+   Goldb.:   25   12    6    2    0
+   slučaj:   23   12    6    3    1
+n=90: |S_n| = 18 (r(n) = 9), |jedinice| = 24
+   d | n :    2    6   10   18   30
+   Goldb.:   61   40   20   20   12
+   slučaj:   60   40   20   20   13
+n=96: |S_n| = 14 (r(n) = 7), |jedinice| = 32
+   d | n :    2    4    6    8   12   16   24   32   48
+   Goldb.:   25   12   24    6   12    6    6    0    0
+   slučaj:   23   12   24    6   12    3    6    3    3
+n=210: |S_n| = 38 (r(n) = 19), |jedinice| = 48
+   d | n :    2    6   10   14   30   42   70
+   Goldb.:  229  224   74   44   74   44   14
+   slučaj:  224  224   75   45   75   45   15
+# exit code: 0

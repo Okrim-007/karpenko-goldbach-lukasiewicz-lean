@@ -1,0 +1,3 @@
+# command: python local_check.py
+slučajeva: 12000 neslaganja: 0
+# exit code: 0

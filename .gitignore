@@ -1,0 +1,12 @@
+lean/.lake/
+lean/build/
+lean/audit_axioms_ci.log
+__pycache__/
+*.pyc
+*.aux
+*.log
+!lean/audit_axioms.log
+*.out
+!outputs/*.out
+*.toc
+*.synctex.gz

@@ -1,0 +1,39 @@
+name: Lean build and axiom audit
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # installs elan + the toolchain from lean/lean-toolchain, fetches the Mathlib cache,
+      # and runs `lake build` in lean/
+      - uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: lean
+          use-mathlib-cache: true
+
+      - name: Axiom audit (every Lean name cited in the paper)
+        working-directory: lean
+        run: |
+          lake env lean AuditAxioms.lean | tee audit_axioms_ci.log
+          if grep -q sorryAx audit_axioms_ci.log; then echo "sorryAx found"; exit 1; fi
+          n=$(grep -c "depends on axioms: \[propext, Classical.choice, Quot.sound\]\|does not depend on any axioms" audit_axioms_ci.log)
+          echo "declarations with standard axioms only: $n"
+          test "$n" -eq 72
+          diff <(sort audit_axioms_ci.log) <(sort audit_axioms.log) && echo "identical to the deposited log"
+
+      - name: Scan sources for sorry / admit / axiom
+        working-directory: lean
+        run: |
+          ! grep -nE '^\s*(sorry|admit)\b|\bsorry\b\s*$|^axiom ' LPT/*.lean
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: audit-axioms-log
+          path: lean/audit_axioms_ci.log

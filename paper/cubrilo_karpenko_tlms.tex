@@ -1,0 +1,1150 @@
+\documentclass[11pt]{amsart}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage[margin=1in]{geometry}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem*{corollary*}{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{observation}[theorem]{Observation}
+
+\newcommand{\imp}{\rightarrow}
+\newcommand{\impG}{\rightarrow^{G}}
+\newcommand{\impE}{\rightarrow^{e}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\lean}[1]{\texttt{#1}}
+
+\title[Tautologies, the liar, and powers of two]{Tautologies, the liar, and powers of two\\ in a Goldbach-type {\L}ukasiewicz matrix}
+\author{Mirko \v{C}ubrilo}
+\address{University of Zagreb, Zagreb, Croatia}
+\address{University North, Vara\v{z}din, Croatia}
+\email{mirko.cubrilo@foi.hr}
+\subjclass[2020]{Primary 03B50; Secondary 11P32, 03G20, 08A40, 03C20, 68V15}
+\keywords{\L ukasiewicz logic, logical matrices, Goldbach's conjecture, tautologies,
+quasiprimal algebras, reduced products, revision periods, Lean~4}
+
+\begin{document}
+
+\begin{abstract}
+In \emph{{\L}ukasiewicz's Logics and Prime Numbers} A.~S.~Karpenko characterises primes,
+prime powers, even and odd numbers by finite logical matrices of {\L}ukasiewicz type, and
+in the closing section outlines an ``algebra-logical approach'' to Goldbach's conjecture: a
+matrix whose tautologies should exist exactly for even numbers that are sums of two primes.
+He leaves the sufficiency direction open, noting that it meets ``serious
+difficulties''. We answer the question. Under its literal reading the proposed matrix has a
+tautology iff $n$ is even or $n$ has at most two prime factors counted with multiplicity
+($\Omega(n)\le2$), and under the natural reading it has a tautology
+\emph{if and only if $n$ is a power of~$2$}. Neither reading sees Goldbach pairs.
+The obstruction for $n\neq 2^k$ is an invariant set of multiples that avoids the
+``liar'' value $n/2$, the fixed point of {\L}ukasiewicz negation; for $n=2^k$ an explicit
+tautology reaches the liar by repeated doubling. For the family of matrices with an
+arbitrary predicate $P$ in place of ``both prime'' we give an exact criterion: a tautology
+exists iff $P$ designates an antidiagonal pair in every level of multiples $2^v e$ ($n=2^v
+m$, $e\mid m$, $m/e\ge3$), equivalently one local condition for each prime divisor of $n$,
+so no property of odd numbers can be detected. The blindness
+concerns validity only: for even $n\ge8$, a single one-variable formula $\tau$, the same for
+all $n$, is satisfiable in the $n$-th matrix iff $n$ is a sum of two distinct primes. In reduced
+products of the matrices this gives a ladder of filters (direct product: Goldbach with distinct primes;
+Fr\'echet filter: the same for all sufficiently large $n$; ultrafilters: $C\notin U$ for the exceptional set
+$C$), while no reduced product over a filter whose members are all infinite (in particular
+over any non-principal ultrafilter) has any tautology, because tautologies of the $n$-th
+matrix need depth at least $\log_2 n-2$. On the level of clones
+the Goldbach matrix is quasiprimal iff $n$ is a power of $2$, and for $n=2^k$ it is
+term-equivalent both to the matrix with no designated pairs and to the {\L}ukasiewicz chain.
+So Goldbach pairs are not a property of the clone. The main theorems are
+formalised in Lean~4 with Mathlib. Finite computations (cross-checked in ErgoAI) and the
+cited analytic density theorem are identified separately.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+Finn's theorem~\cite{Finn} states that the clone of functions of the $(n{+}1)$-valued
+{\L}ukasiewicz logic $\text{\L}_{n+1}$ is precomplete in the Post logic $P_{n+1}$ iff $n$ is
+prime. Building on it, Karpenko~\cite{Karpenko} constructs matrices
+$\mathfrak{M}_{n+1}=\langle V_{n+1},\sim,\imp^{\ast},\{n\}\rangle$,
+$V_{n+1}=\{0,1,\dots,n\}$, $\sim x=n-x$, whose sets of tautologies are non-empty exactly
+when $n$ belongs to a prescribed class: primes, prime powers, even numbers, odd numbers
+(\cite[Ch.~VI--VII]{Karpenko}).
+
+The even-number matrix $\mathfrak M^{e}_{n+1}$ (\cite[\S VII.3]{Karpenko}) uses the trivial
+fact that an even number splits as a sum of two numbers of equal parity. In \S VII.5
+Karpenko proposes to replace that fact by the Goldbach decomposition: restrict the clauses
+(ii) and (iv) of $\impE$ to non-primes, ``otherwise $x\impG y=n$''. He writes that the
+necessity condition is very easily proven, whereas an analogue of sufficiency meets
+``serious difficulties'' and a ``trade-off'' would be needed.
+
+This note settles the question.
+
+\begin{itemize}
+\item Under the \emph{literal} reading the restriction only replaces values by the designated
+value $n$. The matrix has a tautology iff $n$ is even or $\Omega(n)\le2$
+(Theorem~\ref{thm:literal}). It detects a multiplicative property of $n$ itself, not
+Goldbach pairs, and the ``easy necessity'' fails already at $n=3$.
+\item Under the \emph{natural} reading ($x\imp\sim x$ is designated only when $x$ and $\sim x$
+are both prime) we prove:
+\end{itemize}
+
+\begin{theorem}[\lean{Karpenko.tautology\_iff\_pow\_two}]\label{thm:main}
+For $n\ge 3$ the natural Goldbach matrix $\mathfrak M^{G}_{n+1}$ has a tautology if and only
+if $n=2^k$ for some $k$. Neither direction uses any property of prime numbers.
+\end{theorem}
+
+Thus the matrix does not see Goldbach pairs; it sees whether the \emph{liar}
+$n/2$ (the fixed point $x=\sim x$, the value of the Liar sentence in {\L}ukasiewicz's
+logic) can be reached. This is a purely $2$-adic condition.
+
+Theorem~\ref{thm:main} is a special case of an exact criterion for the whole family
+$\mathfrak M_{n+1}(P)$ in which ``both prime'' is replaced by an arbitrary predicate $P$
+(Theorem~\ref{thm:exact}, Corollary~\ref{cor:local}): a tautology exists iff $P$ satisfies one
+local condition for each prime divisor of $n$. The criterion is the main result of the note.
+Karpenko's characterisation of even numbers is another special case. The criterion also
+shows that no property of pairs of odd numbers can be detected by validity
+(Theorem~\ref{thm:barrier}).
+
+The second theme is the contrast between validity and satisfiability:
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+ & finite matrices & reduced products\\
+\midrule
+validity & blind to odd pairs (Thms~\ref{thm:barrier}, \ref{thm:exact}) &
+  disappears (Thm~\ref{thm:depth}, Cor.~\ref{cor:noreduced})\\
+satisfiability & one formula $\tau$ sees Goldbach pairs (Thm~\ref{thm:tau}) &
+  survives, ladder of filters (Thm~\ref{thm:ladder})\\
+\bottomrule
+\end{tabular}
+\end{center}
+Karpenko asked whether validity can express Goldbach. It cannot, while satisfiability of a
+single fixed formula expresses exactly the version with distinct primes. That equivalence is a
+reformulation of the conjecture, not progress towards it. Its interest lies in the contrast:
+the same matrices whose tautologies see only $2$-adic data have a formula whose
+satisfiability sees exactly the Goldbach pairs.
+
+\subsection*{AI Declaration}
+I used AI tools extensively in this work, and I describe their roles here.
+Throughout the research my principal collaborator was Claude (Anthropic; model
+Claude Opus~5.5, used through Claude Code). Under my direction it wrote and ran the
+exploratory computations (Python, ErgoAI), formulated conjectures from the
+computational data, constructed the proofs, wrote the Lean~4 formalisation of
+Section~\ref{sec:formal}, and drafted the text.
+In the audit phase ChatGPT (OpenAI; model GPT-6.2) joined the work as an independent
+reviewer. It carried out a mathematical and semantic audit of a previous version of
+this paper, including independent finite re-computations. The corrections that
+followed from this audit are listed in the change log of the accompanying
+repository, and the non-uniformity corollary after Corollary~\ref{cor:noreduced}
+was its suggestion.
+The choice of Karpenko's problem as the starting point, the direction of the
+research, the selection of literature and the conceptual framing are my own. Every
+principal theorem is machine-checked in Lean~4 (Section~\ref{sec:formal}). I have
+checked the paper and take full responsibility for its content.
+
+\section{The matrices}
+
+Throughout, $x\imp y$ denotes {\L}ukasiewicz implication on $V_{n+1}$:
+$x\imp y=n$ if $x\le y$ and $x\imp y=n-x+y$ otherwise.
+
+\begin{definition}[Karpenko, \S VII.3, p.~107]
+For $x,y\in V_{n+1}$,
+\[
+x\impE y=
+\begin{cases}
+x, & 0<x<y<n,\ x+y<n, \quad\text{(i)}\\
+x, & 0<x<y<n,\ x+y=n,\ x\not\equiv y \pmod 2, \quad\text{(ii)}\\
+y, & 0<x<y<n,\ x+y>n, \quad\text{(iii)}\\
+y, & 0<x=y<n,\ x+y\ne n, \quad\text{(iv)}\\
+x\imp y, & \text{otherwise.}\quad\text{(v)}
+\end{cases}
+\]
+\end{definition}
+
+Karpenko proves (\cite[Thm.~4]{Karpenko}) that $\mathfrak M^e_{n+1}$ has a tautology iff $n$
+is even; the key is Lemma~$1^e$: for even $n$ and $x<\sim x$ one has $x\impE\sim x=n$,
+because clause (ii) cannot apply.
+
+\begin{definition}[two readings of \S VII.5]
+\emph{Literal:} $x\impG_{\mathrm{lit}}y$ agrees with $x\impE y$ except that in clauses (ii) and
+(iv) the value is $n$ whenever $x$ or $y$ is prime. This transcribes \cite[p.~110]{Karpenko}:
+``The items (ii) and (iv) in the definition of $x\impE y$ must be restricted: $x$ and $y$ are not
+prime numbers. Otherwise $x\impE y=n$. Let's denote the function so defined by $x\impG y$.''
+
+\emph{Natural:} $x\impG y$ agrees with $x\impE y$ except in the situation
+$0<x<y<n$, $x+y=n$, where
+\[
+x\impG y=\begin{cases} n,& x\equiv y\pmod 2\text{ and $x,y$ both prime},\\ x,&\text{otherwise.}\end{cases}
+\]
+\end{definition}
+
+The natural reading is ours; it is not stated in \cite{Karpenko}. It is the one that makes the
+analogue of Lemma~$1^e$ read ``$x\impG\sim x=n$ iff $\{x,\sim x\}$ is a Goldbach pair''.
+Definition~2, the formula $U$ and Lemma~$1^e$ agree verbatim with \cite[p.~107]{Karpenko}. The
+book prints ``$0<x<y<n\ u\ x+y<n$'' in clause (i), a misprint for ``and''. Formulas are built from one
+binary connective $\imp$ and negation $\sim$; a formula $\varphi$ is a \emph{tautology} of
+$\mathfrak M_{n+1}$ if it takes the value $n$ under every valuation.
+
+\begin{theorem}[literal reading; \lean{Literal.lit\_taut\_iff}]\label{thm:literal}
+For $n\ge3$ the literal matrix $\mathfrak M^{G,\mathrm{lit}}_{n+1}$ has a tautology if and
+only if $n$ is even or $\Omega(n)\le2$, where $\Omega(n)$ is the number of prime factors of
+$n$ counted with multiplicity.
+\end{theorem}
+
+The proof is given in Section~\ref{sec:literal}, after the one-generator lemma it uses. So the
+literal matrix does not distinguish Goldbach numbers: every even $n$ has a tautology. The
+``easy necessity'' fails, since $n=3$ has one too. What the literal matrix detects among odd
+$n$ is whether $n$ is a prime, a product of two primes or a square of a prime. Karpenko's formula
+$U=\sim((x\imp y)\imp\sim(x\imp y))\imp(\sim(x\imp y)\imp(x\imp y))$ from the proof of
+\cite[Thm.~4]{Karpenko} is a tautology for every even $n\le64$ and for $n=3$, but not for the
+other odd $n$ in this range, so it does not witness Theorem~\ref{thm:literal} in general.
+
+\section{Proof of Theorem~\ref{thm:main}}
+
+\subsection{No tautology when $n$ has an odd factor}
+
+\begin{theorem}[\lean{Karpenko.no\_tautology}]\label{thm:obstruction}
+Let $n=dm$ with $d\ge1$, $m$ odd, $m\ge3$, and put
+$S=\{x: 0<x<n,\ d\mid x\}$. Then $S$ is closed under $\sim$ and $\impG$. Consequently
+$\mathfrak M^{G}_{n+1}$ has no tautology.
+\end{theorem}
+
+\begin{proof}
+Clearly $d\mid n$, so $x\in S\Rightarrow n-x\in S$.
+
+\emph{The liar is not in $S$.} If $x=dk\in S$ and $2x=n$, then $2dk=dm$, so $m=2k$ is
+even, a contradiction. Hence $x+x\neq n$ for $x\in S$.
+
+Let $x,y\in S$. If $x<y$, clauses (i)--(iii) return $x$ or $y$, except possibly the
+designated value in the Goldbach case $x+y=n$, $x\equiv y\pmod 2$, $x,y$ prime. That case is
+impossible: if $d=1$ then $n=m$ is odd while $x+y$ is even; if $d\ge2$ then $d\mid x$
+with $x$ prime forces $d=x$, and likewise $d=y$, contradicting $x<y$. If $x=y$, then
+$x+y\neq n$, so clause (iv) returns $y$. If $x>y$, clause (v) returns
+$n-x+y$, which lies in $(0,n)$ and is divisible by $d$.
+
+Finally, $d\in S$ because $d<dm$. Evaluating any formula with all variables set to $d$
+stays in $S$, hence never equals $n$.
+\end{proof}
+
+Every $n\ge3$ that is not a power of $2$ has an odd divisor $m\ge3$, so
+Theorem~\ref{thm:obstruction} gives one direction of Theorem~\ref{thm:main}
+(\lean{Karpenko.no\_tautology\_of\_odd\_dvd}).
+
+\subsection{An explicit tautology for $n=2^k$}
+
+Let $g(x)=\sim x\imp x$ and $g^{(j)}$ its $j$-fold iterate.
+
+\begin{lemma}[\lean{gv\_zero, gv\_n, gv\_half, gv\_small, gv\_big}]\label{lem:g}
+In $\mathfrak M^{G}_{n+1}$, $n\ge1$:
+$g(0)=0$; $g(n)=n$; $g(n/2)=n$ (the liar); $g(x)=2x$ for $0<x<n/2$; and
+$g(x)\in\{n-x,\ n\}$ for $n/2<x<n$.
+\end{lemma}
+
+\begin{proof}
+Direct case analysis. For $0<x<n/2$ we have $\sim x>x$, so clause (v) gives
+$n-(n-x)+x=2x$. For $x=n/2$, $\sim x=x$ and $x+x=n$, so (iv) does not apply and (v) gives
+$n$. For $n/2<x<n$, $0<\sim x<x$ and $\sim x+x=n$, the Goldbach clause, which yields
+$\sim x$ or $n$.
+\end{proof}
+
+\begin{theorem}[\lean{Karpenko.tautology\_pow\_two}]
+For $n=2^k$, $k\ge1$, the formula
+$\;g^{(2k)}(x)\imp g^{(2k)}(x)\;$ is a tautology of $\mathfrak M^G_{n+1}$.
+\end{theorem}
+
+\begin{proof}
+Write $Q_j(y)$ for ``$y=n$, or $2^j\mid y$ and $0<y<n$''. We claim $Q_j(y)$ implies
+$Q_{j+1}(g(g(y)))$ for $j<k$. If $y=n$ this is $g(n)=n$. Otherwise use
+Lemma~\ref{lem:g}: if $y=n/2$ we reach $n$; if $y<n/2$ then $g(y)=2y$ is divisible by
+$2^{j+1}$, and one further step preserves $Q_{j+1}$ (doubling, reflecting $z\mapsto n-z$
+with $2^{j+1}\mid n$, or jumping to $n$); if $y>n/2$ then $g(y)=n$ or
+$g(y)=n-y<n/2$, and then $g(n-y)=2(n-y)$ is divisible by $2^{j+1}$.
+
+For $0<x\le n$, $Q_0(x)$ holds, so $Q_k(g^{(2k)}(x))$ holds. As no $y$ with $0<y<2^k$ is
+divisible by $2^k$, $g^{(2k)}(x)=n$. Also $g^{(2k)}(0)=0$. Finally $0\imp 0=n\imp n=n$.
+\end{proof}
+
+The $2$-adic valuation grows at least every second step until the liar $n/2$ is hit. When
+$n$ has an odd factor the doubling dynamics cycles inside the invariant set of
+Theorem~\ref{thm:obstruction}, which avoids the liar. The same formula is a tautology
+also in the matrix where no number is regarded as prime, indeed for every predicate in place of
+``both prime'' (Theorem~\ref{thm:barrier}(1) below), so Goldbach pairs play no role.
+
+\section{A barrier: blindness to pairs of odd numbers}
+
+The proofs of Section~3 use primality only to exclude designated pairs from the sets of
+multiples. This leads to a statement about a whole family of matrices.
+
+\begin{definition}
+For a predicate $P$ on pairs of numbers let $\mathfrak M_{n+1}(P)$ be the matrix with
+$\sim x=n-x$ and the implication $\imp^{P}$ that agrees with $\impE$ except that for
+$0<x<y<n$, $x+y=n$,
+\[
+x\imp^{P}y=\begin{cases} n,& x\equiv y\pmod 2\text{ and }P(x,y),\\ x,&\text{otherwise.}\end{cases}
+\]
+\end{definition}
+
+For $P=$``both prime'' this is $\mathfrak M^{G}_{n+1}$ (\lean{Barrier.impP\_prime}, a
+definitional equality). For $P\equiv$ true it is Karpenko's even-number matrix
+$\mathfrak M^{e}_{n+1}$, which has tautologies for every even $n$.
+
+\begin{theorem}[\lean{Barrier.tautP\_pow\_two}, \lean{Barrier.no\_tautP},
+\lean{Barrier.odd\_pair\_blind}]\label{thm:barrier}
+\
+\begin{enumerate}
+\item If $n=2^k$, then $\mathfrak M_{n+1}(P)$ has a tautology for every $P$, namely
+$g^{(2k)}(x)\imp g^{(2k)}(x)$.
+\item If $n=dm$ with $d\ge1$, $m$ odd, $m\ge3$, and $P$ designates no pair of multiples of
+$d$, then $\mathfrak M_{n+1}(P)$ has no tautology.
+\item Consequently, if every pair designated by $P$ consists of odd numbers, then for
+$n\ge3$: $\mathfrak M_{n+1}(P)$ has a tautology iff $n$ is a power of $2$.
+\end{enumerate}
+\end{theorem}
+
+The proofs are those of Section~3 with ``prime'' replaced by $P$. In part (3), when
+$n=2^v m$ is not a power of $2$, take $d=2^v$. If $v\ge1$, multiples of $d$ are even and
+hence not designated. If $v=0$, the parity condition cannot hold, since $x+y=n$ is odd.
+
+Part~(3) is the barrier. Within this family the existence of tautologies cannot depend on
+\emph{any} property of pairs of odd numbers. Goldbach pairs of odd primes, twin-prime-type
+conditions, or any other arithmetic predicate on odd numbers all give the same answer as
+the empty predicate. The logical machinery sees only $2$-adic data: the operations are
+piecewise linear and compatible with scaling (Theorem~\ref{thm:odd}), so they detect
+divisibility, while primality is a multiplicative property invisible to them.
+
+The barrier is sharp. Even pairs do matter: for $n=12$ the single pair $(4,8)$ of
+multiples of $4$ already yields a tautology, while $(2,10)$ does not. In fact the
+obstruction of part~(2) is the only one, and we obtain an exact criterion for the whole
+family. It rests on two elementary observations.
+
+\begin{lemma}[\lean{Barrier.taut\_iff\_reaches}]\label{lem:onegen}
+$\mathfrak M_{n+1}(P)$ has a tautology iff for every $v\in V_{n+1}$ the subalgebra generated by
+$v$ contains $n$, i.e.\ some one-variable formula takes the value $n$ at $v$.
+\end{lemma}
+
+\begin{proof}
+Necessity is clear. For sufficiency note that $0\imp^{P}y=n$ and $x\imp^{P}n=n$ for all
+$x,y$. If $s(a)=n$ and $u(b)=n$ for one-variable formulas $s,u$, then $(\sim u\imp s)$ takes
+the value $n$ at $a$ (since $s(a)=n$) and at $b$ (since $\sim u(b)=0$); it also keeps the value
+$n$ wherever $s$ does. Induction over $v=0,1,\dots,n$ gives one formula that is $n$ everywhere,
+and substituting one variable for all others turns it into a tautology.
+\end{proof}
+
+The reduction to formulas in one variable goes back to Kalicki~\cite{Kalicki50}, whose test
+decides for an arbitrary finite matrix whether it has a tautology. Lemma~\ref{lem:onegen} is its
+form for the matrices $\mathfrak M_{n+1}(P)$, where the closure properties of $\imp^P$ make the
+one-generated subalgebras explicit.
+
+\begin{lemma}\label{lem:sub}
+For $0<y<x<n$ we have $x\imp^{P}y=n-x+y$, hence $\sim(x\imp^{P}y)=x-y$, for every $P$.
+Consequently, for $0<v<n$ the subalgebra generated by $v$ contains $g=\gcd(v,n)$ and every
+multiple of $g$ in $(0,n)$.
+\end{lemma}
+
+\begin{proof}
+The first claim is clause (v). From $v$ and $\sim v=n-v$, Euclid's algorithm by subtraction
+produces $\gcd(v,n-v)=\gcd(v,n)$ (\lean{Barrier.gen\_gcd}). From $g$ and $n-g$ repeated
+subtraction of $g$ gives $n-jg$ for all $jg<n$, and negation gives $jg$
+(\lean{Barrier.gen\_mul}).
+\end{proof}
+
+\begin{theorem}[\lean{Barrier.taut\_iff\_marked}]\label{thm:exact}
+Let $n\ge1$. Then $\mathfrak M_{n+1}(P)$ has a tautology if and only if for every divisor
+$g$ of $n$ with $g<n$ and $n/g$ odd, $P$ designates a pair $(x,n-x)$ with $x<n-x$,
+$x\equiv n-x\pmod 2$ and $g\mid x$.
+\end{theorem}
+
+\begin{proof}
+``Only if'' is Theorem~\ref{thm:barrier}(2) with $d=g$, $m=n/g\ge3$. For ``if'' we verify the
+condition of Lemma~\ref{lem:onegen}. The values $0$ and $n$ are trivial ($\sim0=n$). Let
+$0<v<n$ and $g=\gcd(v,n)$; by Lemma~\ref{lem:sub} all multiples of $g$ in $(0,n)$ are
+generated by $v$. If $n/g$ is even, the liar $n/2$ is such a multiple and $n/2\imp^{P}n/2=n$.
+If $n/g$ is odd, the hypothesis gives a designated pair $(x,n-x)$ of multiples of $g$, both
+generated by $v$, and $x\imp^{P}(n-x)=n$.
+\end{proof}
+
+Writing $n=2^v m$ with $m$ odd, the divisors in Theorem~\ref{thm:exact} are $g=2^v e$ with
+$e\mid m$, $m/e\ge3$. So a tautology exists iff $P$ meets every level of multiples
+$2^v e\N$ in at least one antidiagonal pair; for $n=2^k$ the condition is empty. For the
+Goldbach predicate and $v\ge1$ no such pair consists of primes, which recovers
+Theorem~\ref{thm:main}. The criterion was also confirmed by exhaustive computation over all
+predicates $P$ for $n\le34$ (about $1.3\cdot10^5$ cases).
+
+The criterion has a cleaner form in terms of the cyclic group $\mathbb Z/n$, whose non-zero
+elements we identify with $1,\dots,n-1$. Call $x\in(0,n)$ \emph{designated} if $x=n/2$ (the
+liar) or $\{x,n-x\}$ is a same-parity pair designated by $P$, and let $D_n(P)$ be the set of
+designated points.
+
+\begin{corollary}[\lean{Barrier.taut\_iff\_local}]\label{cor:local}
+Let $n\ge1$. Then $\mathfrak M_{n+1}(P)$ has a tautology iff for every prime $p\mid n$ the set
+$D_n(P)$ meets the subgroup of order $p$ of $\mathbb Z/n$, i.e.\ contains a non-zero multiple
+of $n/p$.
+\end{corollary}
+
+\begin{proof}
+The subgroups of prime order are the atoms of the subgroup lattice. For $p=2$ the atom is
+$\{n/2\}$, which is always designated. For odd $p$ take $g=n/p$ in
+Theorem~\ref{thm:exact}. Conversely, if $g\mid n$, $g<n$ and $n/g$ is odd, choose a prime
+$p\mid n/g$. Then $g\mid n/p$, and a designated point that is a multiple of $n/p$ cannot be
+the liar, since $n/g$ is odd. So it gives a designated pair of multiples of $g$.
+\end{proof}
+
+So the condition is a conjunction of \emph{local} conditions, one for each prime divisor of
+$n$, each concerning only the $p$-torsion of $\mathbb Z/n$. The prime $2$ is ``locally
+free'' because its atom is the liar. By contrast, if $x<n-x$ are both prime then
+$\gcd(x,n)=1$ (\lean{Barrier.goldbach\_point\_coprime}): Goldbach points are units of
+$\mathbb Z/n$, so they generate the whole group and sit at the top of the subgroup lattice,
+whereas validity only inspects its atoms. For the Goldbach predicate the only designated
+point in an atom of prime order $p<n$ is the liar (\lean{Barrier.goldbach\_atom\_free}),
+which gives Theorem~\ref{thm:main} once more. The corollary was cross-checked against a
+direct computation of one-generated subalgebras for $12\,000$ random predicates, $n\le60$.
+
+Among the atoms, those of order $2$ and $3$ are special. The atom of order $2$ is the liar, a
+fixed point of $\sim$. The atom of order $3$ carries a binary invariant.
+
+\begin{proposition}[\lean{Barrier.pres\_atom3}, \lean{closed\_pair\_iff}]\label{prop:atom3}
+Let $n=3a$, $a\ge1$, $A=\{a,2a\}$, and suppose the pair $(a,2a)$ is not designated by $P$.
+\begin{enumerate}
+\item On $A$ the implication of $\mathfrak M_{n+1}(P)$ is the first projection, $x\imp^{P}y=x$,
+and $\sim$ swaps $a$ and $2a$. Hence every formula, evaluated in $A$, takes the value of its
+leftmost variable or of the negation of that variable, and every term operation preserves the
+relation $R_3=\{(a,2a),(2a,a)\}$, the graph of $\sim$ on $A$.
+\item Conversely, for every $P$: if $0<b<n-b$ and $\{b,n-b\}$ is closed under $\imp^{P}$, then
+$n=3b$.
+\item For the Goldbach predicate the pair $(a,2a)$ is never designated.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For (1), note $a\imp^{P}a=a$ and $2a\imp^{P}2a=2a$, since $2x\ne n$. Next, $a\imp^{P}2a=a$, as
+the pair is not designated, and $2a\imp^{P}a=n-2a+a=2a$. Induction on formulas gives the rest.
+For (2), $(n-b)\imp^{P}b=n-(n-b)+b=2b$, which lies in $\{b,n-b\}$ only if $2b=n-b$.
+For (3), if $a$ is odd then $a$ and $2a$ have different parity; if $a$ is even then $2a$ is
+not prime.
+\end{proof}
+
+So $R_3$ is an invariant relation of the clone that is not a product of subuniverses. A
+computation of all relations generated by pairs, $n\le12$ and $n=15$, finds no other
+binary invariant of this kind. A search of ternary relations for $n\le14$ finds no new
+ternary invariant.
+For $n=3,6$ the relation $R_3$ halves the number of unary term operations compared with the
+operations that preserve all subuniverses. Validity does not see it, because it lives on
+an atom that contains no designated point.
+
+\subsection{The literal reading}\label{sec:literal}
+The literal implication $\impG_{\mathrm{lit}}$ is not of the form $\imp^{P}$, because it also
+changes clause (iv). It still satisfies $0\imp y=n$, $x\imp n=n$ and clause (v) for $x>y$, so
+Lemma~\ref{lem:onegen} and Lemma~\ref{lem:sub} hold for it with the same proofs
+(\lean{Literal.litTaut\_iff\_reaches}, \lean{Literal.gen\_gcd}, \lean{Literal.gen\_mul}).
+
+\begin{proof}[Proof of Theorem~\ref{thm:literal}]
+\emph{No tautology.} Let $n$ be odd with $\Omega(n)\ge3$ (\lean{Literal.lit\_no\_taut}).
+Choose a prime $q\mid n$ and put $d=n/q$, $m=q$. Then $\Omega(d)\ge2$, so $d$ is composite,
+and $m\ge3$ is odd. Let $S=\{x:0<x<n,\ d\mid x\}$. No element of $S$ is prime, because a prime
+divisible by $d>1$ equals $d$. Since $n$ is odd, $x+x\ne n$, and every pair with $x+y=n$
+has different parity. So on $S$ the literal clauses (ii) and (iv) never return the designated
+value: (i)--(iv) return an argument and (v) returns $n-x+y\in S$. Thus $S$ is closed, contains
+$d$ and omits $n$.
+
+\emph{Tautology.} We verify the condition of Lemma~\ref{lem:onegen}. The values $0$ and $n$
+are trivial. Let $0<v<n$ and $g=\gcd(v,n)$. All multiples of $g$ in $(0,n)$ are generated.
+If $n$ is odd and $\Omega(n)\le2$, then either $g=1$, and $2$ is generated, or $g$ is a proper
+divisor $>1$ of $n$, hence prime because $\Omega(g)<\Omega(n)\le2$. A prime $p<n$ gives
+$p\imp p=n$ by the literal clause (iv), as $2p\ne n$. If $n$ is even and $n/g$ is even, the liar
+$n/2$ is a multiple of $g$ and $n/2\imp n/2=n$ by clause (v). If $n$ is even and $n/g$ is odd,
+then $g$ is even and $n/g\ge3$. So $g<n-g$ is a pair of the same parity, and since the literal
+clause (ii) concerns only pairs of different parity, clause (v) gives $g\imp(n-g)=n$.
+\end{proof}
+
+Necessity uses only multiples of a composite number, sufficiency only gcds, the liar and
+small primes. Goldbach pairs play no role. The condition $\Omega(n)\le2$ (``$n$ is an almost
+prime of order at most $2$'') is the one that appears in Chen's theorem; here it arises from
+the much simpler fact that proper divisors of such $n$ are prime.
+
+\section{Clones: a Finn-type theorem for the Goldbach matrix}\label{sec:clone}
+
+Finn's theorem describes the clone of the {\L}ukasiewicz chain: it consists of the
+operations preserving the subalgebras $S_d$, $d\mid n$, and it is precomplete iff $n$ is
+prime. We ask the analogous question for $\mathfrak M_{n+1}(P)$. Recall that the ternary
+\emph{discriminator} is $t(x,y,z)=z$ if $x=y$ and $t(x,y,z)=x$ otherwise, and that a
+finite algebra is \emph{quasiprimal} iff $t$ is a term operation. By Pixley's
+theorem~\cite{Pixley} the clone of a quasiprimal algebra consists exactly of the operations
+that preserve all isomorphisms between its subalgebras. Finite {\L}ukasiewicz chains are
+quasiprimal. Write $\mathfrak M^\emptyset_{n+1}$ for the matrix with the empty predicate,
+in which no pair is designated.
+
+\begin{theorem}[\lean{not\_quasi\_of\_no\_taut}, \lean{quasi\_empty\_iff},
+\lean{quasi\_goldbach\_iff}]\label{thm:quasi}
+The following hold.
+\begin{enumerate}
+\item For every $P$: if $\mathfrak M_{n+1}(P)$ has no tautology, it is not quasiprimal.
+\item For $n\ge3$, $\mathfrak M^\emptyset_{n+1}$ is quasiprimal iff $n$ is a power of $2$.
+\item For $n\ge3$, the Goldbach matrix $\mathfrak M^G_{n+1}$ is quasiprimal iff $n$ is a power
+of $2$.
+\end{enumerate}
+\end{theorem}
+
+So quasiprimality coincides with the existence of a tautology. For the Goldbach matrix this
+again does not depend on Goldbach's conjecture.
+
+\begin{proof}[Sketch]
+(1) If $v$ does not reach $n$ (Lemma~\ref{lem:onegen}), then $T=\mathrm{Sg}(\{v\})$ avoids
+$0$ and $n$. Every term operation preserves $\theta=\{(0,0),(n,n)\}\cup T\times T$, a congruence
+of the subalgebra $T\cup\{0,n\}$. The discriminator does not preserve $\theta$, since
+$t(v,v,0)=0$ and $t(v,n-v,0)=v$.
+
+For (2) and (3) with $n=2^k$, put $m(u,w)=\sim(u\imp\sim w)$. Then $m(n,w)=w$ and $m(u,n)=u$,
+so $t(x,y,z)=m(c\imp z,\sim c\imp x)$ as soon as $c(x,y)\in\{0,n\}$ is a term equal to $n$
+exactly when $x=y$. Such a $c$ is built from unary characteristic terms
+$\chi_a(u)=[u=a]\cdot n$, which in turn exist once the Booleanizer $B(u)=\sim g^{2k}(\sim u)$
+(Lemma~\ref{lem:g}) is available and the points are separated by unary terms. Separation is
+proved by induction on $k$, as follows.
+\begin{itemize}
+\item On the lower half $g(u)=2u$, and on the upper half $U(u)=u\imp\sim u=2(n-u)$. Both move
+points into the even part, which is a scaled copy of the matrix of half the size.
+\item Points in different halves are told apart by hitting times of the $g$-orbit. Otherwise
+the set $\{j:g^j(a)=n\}$ would be invariant under a shift by $2$.
+\item For the Goldbach predicate the even part contains no designated pair, because the only
+even prime is $2$. So it is a scaled copy of $\mathfrak M^\emptyset$, and designated points
+are sent to $n$ by $g$ or $U$ in one step.
+\end{itemize}
+\end{proof}
+
+\begin{theorem}[\lean{goldbach\_imp\_term}, \lean{empty\_imp\_term}, \lean{empty\_imp\_luk\_term},
+\lean{luk\_imp\_empty\_term}, \lean{goldbach\_imp\_luk\_term}]\label{thm:termeq}
+For every $k$ the matrices $\mathfrak M^G_{2^k+1}$, $\mathfrak M^\emptyset_{2^k+1}$ and the
+{\L}ukasiewicz chain {\L}$_{2^k+1}$ are term-equivalent: each implication is a term operation
+of each of the other algebras. Hence all three have the same clone. By Finn's theorem this is
+$\bigcap_{d\mid n}\mathrm{Pol}(S_d)$, $n=2^k$.
+\end{theorem}
+
+
+
+\begin{proof}
+Let $c(x,y)=\bigvee_a m(\chi_a(x),\chi_{n-a}(y))$, where $a$ ranges over the designated
+points. Then $x\imp^G y=\sim c\imp(x\imp^\emptyset y)$ and
+$x\imp^\emptyset y=m(\sim c\imp(x\imp^G y),\,c\imp x)$.
+Inside {\L}$_{n+1}$ the operations $\min$, $\max$ and the Booleanizer $s^n(u)$, with
+$s(u)=\sim(u\imp\sim u)=\max(0,2u-n)$, give Boolean terms for the conditions
+$0<x\le y<n$, $x=y=n/2$ and $x+y\le n$. Combining them by $\mathrm{sel}(c,u,w)=m(\sim c\imp w,c\imp u)$
+gives $x\imp^\emptyset y$ as
+\[
+\mathrm{sel}\bigl([0<x\le y<n],\ \mathrm{sel}\bigl([x=y=n/2],\ x\imp y,\
+\mathrm{sel}([x+y\le n],\min(x,y),\max(x,y))\bigr),\ x\imp y\bigr),
+\]
+where $\imp$ is the {\L}ukasiewicz implication. Conversely, inside $\mathfrak M^\emptyset_{2^k+1}$,
+$x\imp^{\text{\L}}y=\sim C\imp(x\imp^\emptyset y)$ with
+$C=[x\le y]=\bigvee_a m(\chi_a(x),\bigvee_{b\ge a}\chi_b(y))$. Substituting terms into terms
+gives the remaining inclusions; this is formalised generically by a translation of formulas
+(\lean{eval\_tr}).
+\end{proof}
+
+\begin{theorem}[\lean{goldbach\_imp\_luk\_all}, \lean{luk\_term\_goldbach\_iff}]\label{thm:factor}
+For every $n\ge1$ the implications of $\mathfrak M^\emptyset_{n+1}$ and of $\mathfrak M^G_{n+1}$
+are term operations of {\L}$_{n+1}$, so
+$\mathrm{Clo}(\mathfrak M^G_{n+1})\subseteq\mathrm{Clo}(\text{\L}_{n+1})$. For $n\ge3$ the
+{\L}ukasiewicz implication is a term operation of $\mathfrak M^G_{n+1}$ iff $n$ is a power of~$2$.
+\end{theorem}
+
+\begin{proof}[Sketch]
+In {\L}$_{n+1}$ points are separated by unary terms for every $n$. If $a<b$ are both below
+$n/2$, the term $\min(n,2u)$ doubles them, and if both are at or above $n/2$, the term
+$\max(0,2u-n)$ does. In either case $b-a$ doubles, and otherwise $\min(n,2u)$ separates $a$
+from $b$. So characteristic terms $\chi_a$ exist, and $x\imp^G y=\sim c\imp(x\imp^\emptyset y)$
+with $c$ as above and $\imp^\emptyset$ given by Theorem~\ref{thm:termeq}. Conversely, if
+$\imp^{\text{\L}}$ were a term of $\mathfrak M^G_{n+1}$, then $v\imp^{\text{\L}}v=n$ would make every
+$v$ reach $n$, which gives a tautology, and by Theorem~\ref{thm:main} $n$ is a power of $2$.
+\end{proof}
+
+In the terminology of splitting logics~\cite{CCGGS}, the Goldbach logic is therefore, for
+$n\neq2^k$, a proper factor of the {\L}ukasiewicz logic under a grammatical translation, and
+for $n=2^k$ it is the {\L}ukasiewicz logic in another signature. The divisor structure of
+Finn's theorem does not, however, split the \emph{logic} {\L}$_{n+1}$. A possible-translations
+semantics with grammatical translations into a matrix $A$ is the same as interpreting $\sim$
+and $\imp$ by term operations of $A$. In this sense {\L}$_{n+1}$ has no possible-translations
+semantics all of whose factors have at most $n$ elements, whether $n$ is prime or not
+(\lean{luk\_no\_small\_pts}). The proof is by pigeonhole. Let $EQ(x,y)$ be a term that is
+designated iff $x=y$, and put $PH=\bigvee_{i<j\le n}EQ(x_i,x_j)$. Then $\models EQ(x,x)$ and
+$EQ(x_i,x_j)\models PH$ transfer to every factor, so $PH$ holds in every factor, but $PH$ fails
+in {\L}$_{n+1}$. Plain fibring of the prime factors {\L}$_{p+1}$, $p\mid n$, also loses the
+structure: for $n=6$ none of the $72$ fibred matrices {\L}$_3\oplus${\L}$_4$ has a proper
+subuniverse. The decomposition by divisors is a phenomenon of clones.
+
+\begin{remark}[Karpenko's matrix for even numbers]
+Karpenko \cite[\S VII.3]{Karpenko} characterises the even numbers by a matrix
+$\mathfrak M^e_{n+1}$ of the same kind. In our notation it is $\mathfrak M^P_{n+1}$ with $P$ the
+set of \emph{all} pairs: a pair on the antidiagonal is marked iff its members have the same
+parity. For even $n$ every pair $(x,n-x)$ is marked; for odd $n$ none is, and
+$\mathfrak M^e_{n+1}=\mathfrak M^\emptyset_{n+1}$. Theorem~\ref{thm:exact} recovers his Theorem~4:
+$\mathfrak M^e_{n+1}$ has a tautology iff $n$ is even (for even $n$ and $g\mid n$ with $n/g$ odd,
+the pair $(g,n-g)$ is marked; for odd $n$ the condition fails at $g=1$). His Theorem~5 states that
+for every even $n$ the {\L}ukasiewicz implication is a term operation of $\mathfrak M^e_{n+1}$,
+by an explicit formula; we have checked this formula for all even $n\le30$ (not formalised).
+Together with Theorem~\ref{thm:factor} this gives a contrast inside one family: marking all
+same-parity pairs yields the full {\L}ukasiewicz clone for every even $n$, while marking none of
+them, or only the Goldbach pairs, yields it only for powers of~$2$.
+\end{remark}
+
+Goldbach pairs are therefore not a property of the clone. For $n=2^k$ the Goldbach matrix is
+the {\L}ukasiewicz chain in another signature. The pairs become visible only to formulas in
+the fixed signature, such as $\tau$ of Section~\ref{sec:sat}. For $n=4$ the discriminator
+is also certified directly by a formula with $514$ nodes (\lean{isDisc\_four}).
+
+\section{Satisfiability and infinite products}\label{sec:sat}
+
+Everything so far concerns \emph{validity}: the existence of a formula that takes the value
+$n$ under \emph{every} valuation. The dual question, whether a fixed formula takes the value
+$n$ under \emph{some} valuation, behaves quite differently. In classical logic the two are
+interdefinable ($\varphi$ is satisfiable iff $\neg\varphi$ is not valid); here they are not,
+because only $n$ is designated and $\sim$ is not Boolean.
+
+\subsection{A formula that sees Goldbach pairs}
+
+Put
+\[
+\rho(x)=\sim\bigl((x\imp\sim x)\imp(x\imp x)\bigr),\qquad \tau(x)=\sim\rho(x)\imp\rho(x).
+\]
+
+\begin{theorem}[\lean{Barrier.tau\_iff\_pair}]\label{thm:tau}
+Let $n\ge1$, $P$ arbitrary and $v\in V_{n+1}$. In $\mathfrak M_{n+1}(P)$, $\tau(v)=n$ iff
+$0<v<n-v$, $v\equiv n-v\pmod 2$ and $P(v,n-v)$.
+\end{theorem}
+
+\begin{proof}
+For $v\in\{0,n/2,n\}$ one finds $\rho(v)=0$ and $\tau(v)=n\imp 0=0$. For $0<v<n/2$ we have
+$v\imp v=v$ by clause (iv), so $\rho(v)=n-v$ whether or not $v\imp\sim v$ is designated,
+and $\tau(v)=v\imp^{P}(n-v)$, which is $n$ exactly for a designated pair and $v$ otherwise.
+For $n/2<v<n$ everything is {\L}ukasiewicz: $v\imp\sim v=2(n-v)$, then $\rho(v)$ is $n-v$ or
+$2n-3v$, and in both cases $\sim\rho(v)>\rho(v)$ with $\tau(v)<n$.
+\end{proof}
+
+\begin{corollary}[\lean{Barrier.goldbach\_iff\_tau\_sat}]\label{cor:tau}
+For even $n\ge8$, $\tau$ is satisfiable in $\mathfrak M^{G}_{n+1}$ iff $n$ is the sum of
+two distinct primes. Hence the conjecture ``every even $n\ge8$ is a sum of two distinct
+primes'' holds iff the single formula $\tau$ is satisfiable in every $\mathfrak M^{G}_{n+1}$.
+\end{corollary}
+
+Corollary~\ref{cor:tau} is an equivalent reformulation of the conjecture, not evidence for it.
+What it shows is that the obstruction to Karpenko's programme lies in the choice of validity.
+The word ``distinct'' cannot be removed: the liar $n/2$ never consults $P$, so the matrix
+does not see the decomposition $p+p$. The two versions of the conjecture differ only for
+$n=2p$ with a unique decomposition. So the barrier of Section~4 is a barrier for
+validity. The matrices themselves see Goldbach pairs, and one fixed formula does so
+uniformly in $n$.
+
+\subsection{Reduced products and a ladder of filters}
+
+Let $F$ be a filter on $\N$. The reduced product $\prod_n\mathfrak M_{n+1}(P)/F$ consists of
+the sequences $(a_n)$ with $a_n\le n$, identified when they agree on a set in $F$, with
+pointwise operations and top element $(n)_n$. Formulas are evaluated pointwise, and the
+evaluation respects the identification (\lean{Barrier.evalProd\_congr}). Let
+$\gamma\equiv\exists x\,\tau(x)=\top$. Since $\gamma$ is positive existential,
+\L o\'s's theorem holds for it with an arbitrary filter, not only an ultrafilter
+(\lean{Barrier.los\_tau}): if $\{n>0\}\in F$, then
+\[
+\textstyle\prod_n\mathfrak M_{n+1}(P)/F\models\gamma \iff \{n: P\text{ designates a pair in }\mathfrak M_{n+1}(P)\}\in F .
+\]
+Let $I$ be the set of even $n\ge8$ and $C\subseteq I$ the set of those $n$ that are not sums
+of two distinct primes.
+
+\begin{theorem}[\lean{Barrier.goldbach\_iff\_product}, \lean{finite\_iff\_cofinite},
+\lean{ultra\_iff}, \lean{exists\_negative\_iff}]\label{thm:ladder}
+For the Goldbach predicate:
+\begin{enumerate}
+\item $\prod_{n\in I}\mathfrak M^{G}_{n+1}\models\gamma$ iff $C=\emptyset$ (Goldbach with distinct
+primes, a $\Pi_1$ statement);
+\item for the Fr\'echet filter on $I$: $\gamma$ holds iff $C$ is finite (a $\Sigma_2$
+statement: Goldbach with distinct primes for all sufficiently large $n$);
+\item for an ultrafilter $U$ with $I\in U$: $\gamma$ holds iff $C\notin U$;
+\item some non-principal ultraproduct fails $\gamma$ iff $C$ is infinite.
+\end{enumerate}
+\end{theorem}
+
+Parts (1) and (2) need no ultrafilter. Part (4) needs the ultrafilter lemma only to produce
+a witness. Questions of the form ``for all $U$'' or ``for some $U$'' reduce to arithmetic
+properties of $C$, so the non-constructive nature of non-principal ultrafilters does not
+enter the content. Passing from the product to ultraproducts raises the complexity from
+$\Pi_1$ to $\Sigma_2$ and forgets finitely many exceptions.
+
+On the positive side there is an unconditional statement. By van der Corput, Chudakov and
+Estermann~\cite{vdC,Chudakov,Estermann} the even numbers that are not sums of two primes
+have density $0$, with Montgomery--Vaughan's bound $O(X^{1-\delta})$~\cite{MV}. Since $C$
+is contained in that set together with $\{2p: p \text{ prime}\}$, $C$ has density $0$ as
+well. Hence every ultrafilter extending the filter of subsets of $I$ of density $1$ gives
+an ultraproduct satisfying $\gamma$ (\lean{Barrier.sat\_of\_compl\_mem}, with the density
+statement as hypothesis). A ``negative'' ultrafilter must contain a set of density~$0$.
+
+\subsection{Validity does not survive}
+
+\begin{theorem}[\lean{Barrier.taut\_depth\_lower}]\label{thm:depth}
+Let $n$ be even and suppose $P$ designates no pair of even numbers (true for the Goldbach
+predicate when $n\ge6$). If $\varphi$ is a tautology of $\mathfrak M_{n+1}(P)$, then
+$n\le2^{d+2}$, where $d$ is the depth of $\varphi$. So tautologies need depth at least
+$\log_2 n-2$.
+\end{theorem}
+
+\begin{proof}
+Evaluate at $x\mapsto2$. By induction on $d$, while $2^{d+2}<n$ the value of a formula of
+depth $d$ is an even number in $[2,2^{d+1}]\cup[n-2^{d+1},n-2]$ (\lean{Barrier.eval\_band}).
+Negation swaps the two bands. Clauses (i)--(iv) return an argument, since even pairs are
+not designated and the liar $n/2$ lies outside both bands. Clause (v) gives $n-x+y$ with
+$x>y$, which lands in the lower band if $x$ is in the upper and $y$ in the lower band,
+and in the upper band otherwise, at width $2^{d+1}$. Neither $n/2$ nor $n$ is reached.
+\end{proof}
+
+For $n=2^k$ the tautology $g^{(2k)}(x)\imp g^{(2k)}(x)$ has depth $4k+1$, so the
+optimal depth is $\Theta(\log n)$.
+
+\begin{corollary}[\lean{Barrier.goldbach\_no\_taut\_reduced\_inf}, \lean{no\_taut\_reduced\_inf}]\label{cor:noreduced}
+Let $F$ be a filter on $\N$ all of whose members are infinite. This holds, for example, for every
+filter extending the Fr\'echet filter and for every non-principal ultrafilter. Then
+$\prod_n\mathfrak M^{G}_{n+1}/F$ has no tautology. In particular, every non-principal
+ultraproduct of the matrices $\mathfrak M^{G}_{2^k+1}$ has none, although every factor has one.
+\end{corollary}
+
+\begin{proof}
+Use the valuation $x\mapsto1$ at odd $n$ and $x\mapsto2$ at even $n$. For odd $n\ge3$ the set
+$(0,n)$ is closed (Theorem~\ref{thm:obstruction} with $d=1$), and for even $n>2^{d+2}$
+Theorem~\ref{thm:depth} applies. So a formula of depth $d$ takes the value $n$ only for finitely
+many $n$, and a finite set does not belong to $F$. The earlier version
+(\lean{Barrier.no\_taut\_reduced}) assumed that $F$ extends the Fr\'echet filter and contains
+the even numbers; in Mathlib's order on filters ``extends'' is written $F\le\mathrm{cofinite}$.
+\end{proof}
+
+\begin{corollary*}[non-uniformity; \lean{Barrier.luk\_term\_depth}, \lean{no\_uniform\_luk\_term}]
+Let $k\ge3$. Every term of $\mathfrak M^G_{2^k+1}$ that represents {\L}ukasiewicz implication has
+depth at least $k-2$. Hence no single term does so for all $k$, and the term-equivalence of
+Theorem~\ref{thm:termeq} holds for each $k$ separately but not uniformly.
+\end{corollary*}
+
+\begin{proof}
+If $T(x,y)$ represents $x\imp y$, then $T(x,x)$ takes the value $n$ everywhere. It is a
+tautology of the same depth, so Theorem~\ref{thm:depth} gives $2^k\le2^{\operatorname{depth}T+2}$.
+\end{proof}
+This corollary was pointed out by an independent review of the note.
+
+Thus in the limit validity is lost while satisfiability of $\tau$ survives (\L o\'s).
+Validity sees nothing of Goldbach in the finite matrices and disappears altogether in the
+limit; satisfiability sees Goldbach pairs in every factor and keeps track of them through
+the ladder of Theorem~\ref{thm:ladder}.
+
+\begin{remark}[no direct limit]
+For $P=\emptyset$ and for Karpenko's $P\equiv$ true, computation shows that
+$\mathfrak M_{n+1}(P)$ embeds into $\mathfrak M_{m+1}(P)$ ($8\le n<m\le120$, $n\le40$)
+exactly when $n\mid m$, always by the scaling $x\mapsto(m/n)x$. The direct limit is then a
+matrix on $\mathbb Q\cap[0,1]$. For the Goldbach predicate there is no embedding at all in
+this range: scaling by $k\ge2$ turns the prime pair $(p,n-p)$ into the non-prime pair
+$(kp,k(n-p))$. A union of the matrices sees only ratios $x/n$ and forgets $n$, and the
+Goldbach family is not even a directed system. Products keep $n$ as a coordinate, which is
+why they are the right infinite objects here.
+
+The obstruction can be made exact with Gorbatov's contradiction graphs of partially
+defined functions~\cite{Gorbatov}. Normalise the table of $\mathfrak M^G_{n+1}$ by $x\mapsto x/n$,
+so that it is a partial function on $\mathbb Q\cap[0,1]$. Call $n_1<n_2$ in conflict if
+the two tables differ at a common point. Then $n_1$ and $n_2$ are in conflict iff
+$n_1\mid n_2$ and $n_1$ has a Goldbach pair (\lean{Barrier.conflict\_iff}), while for
+$P=\emptyset$ there are no conflicts (\lean{impE\_scale\_gen}). The conflict graph is thus a
+comparability graph of divisibility. Its chromatic number, the least number of mutually
+compatible subfamilies, is the length of the longest such chain: $\lfloor\log_2(N/8)\rfloor+1$
+for the even $n\le N$ checked by computation ($N\le140$). It measures $2$-adic depth, and
+Goldbach's conjecture enters only through the existence of the individual edges $n$---$2n$.
+\end{remark}
+
+\section{Interpretation}\label{sec:interp}
+
+\subsection{Invariant relations}
+In the Galois correspondence $\mathrm{Pol}$--$\mathrm{Inv}$ between clones and relational
+clones (P\"oschel--Kalu\v{z}nin~\cite{PK}), a tautology exists iff the constant operation
+$n$ belongs to the clone generated by $\sim,\impG$, i.e.\ iff every non-empty invariant
+relation contains the diagonal tuple $(n,\dots,n)$. Theorem~\ref{thm:obstruction}
+exhibits a unary invariant relation avoiding $n$. The sets used are
+the {\L}ukasiewicz subalgebra relations ``multiple of $d$'', $d\mid n$, that underlie
+Finn's theorem, with the endpoints removed. For $n=2^k$ every such set contains the liar
+$n/2$, and $n/2\imp n/2=n$ breaks it. By Lemma~\ref{lem:onegen}, in the whole family
+$\mathfrak M_{n+1}(P)$ unary invariant relations (one-generated subalgebras) already decide
+the question. For $n=16$ we also verified that no ternary invariant
+relation avoids the diagonal (all $17^3$ generating triples, with explicit certificates).
+
+\subsection{Additive blindness}
+Goldbach's conjecture is a $\forall\exists$-sentence of the structure $\langle\N;+,P\rangle$,
+$P$ the set of primes. The matrices $\mathfrak M_{n+1}(P)$ use only a small, quantifier-free
+fragment of this language: the operations are piecewise linear ($\min$, $\max$, $n-x+y$),
+and $P$ is consulted only on the antidiagonal $x+y=n$. Theorem~\ref{thm:exact} says that this
+fragment sees exactly divisibility, namely the levels of multiples $2^v e\N$, much as
+Presburger arithmetic $\langle\N;+\rangle$ sees only congruences modulo constants. The full
+first-order structure is far stronger. Assuming the linear case of Schinzel's hypothesis,
+multiplication is definable in $\langle\N;+,P\rangle$, so its theory is undecidable
+(Bateman--Jockusch--Woods~\cite{BJW}). The barrier therefore reflects the weakness of the
+finite matrix language, not a property of the primes. Re-encoding addition does not help
+either. Robinson's definition of addition from successor and multiplication~\cite{Robinson},
+based on $x+y=z\iff(xz+1)(yz+1)=z^2(xy+1)+1$ for $z\neq0$, turns Goldbach into ``for every
+$n\ge2$ there are primes $p,q$ with $(2np+1)(2nq+1)=4n^2(pq+1)+1$''. That is an equivalent
+statement, because the identity expands to $z(x+y-z)=0$. The additive content has only been
+moved into the successor.
+
+The barrier has a precise counterpart in the theory of combining decision procedures. In
+the Nelson--Oppen method~\cite{NO,RS} a theory over $+$ and a theory of an uninterpreted
+predicate $P$, with disjoint signatures, are combined by purification. The two components
+then communicate only through equalities between shared variables. The family
+$\mathfrak M_{n+1}(P)$ with $P$ arbitrary is a model of exactly this situation, and
+Theorems~\ref{thm:barrier} and~\ref{thm:exact} make concrete that such a combination sees
+$P$ only through patterns of equality and divisibility. Goldbach's conjecture needs $P$
+interpreted as the primes, and then, by the result quoted above, $\langle\N;+,P\rangle$
+leaves every decidable combination. The two channels also differ in definability. By
+Presburger quantifier elimination the subsets of $\N$ definable in $\langle\N;+\rangle$ are
+semilinear (ultimately periodic). The validity predicate $\{n:\mathfrak M^G_{n+1}$ has a
+tautology$\}=\{2^k\}$ (Theorem~\ref{thm:main}) is not semilinear. It is, however, definable
+in B\"uchi arithmetic $\langle\N;+,V_2\rangle$, $V_2(x)$ the largest power of $2$ dividing $x$,
+whose definable sets are exactly the $2$-recognizable ones and whose theory is
+decidable~\cite{Buchi,BHMV}. The satisfiability predicate
+$\{n:\tau$ is satisfiable in $\mathfrak M^G_{n+1}\}$ is the Goldbach set itself
+(Corollary~\ref{cor:tau}). Goldbach's conjecture says precisely that this set is the
+semilinear set of even $n\ge8$. So validity is non-Presburger but automatic, driven by the
+doubling map and the liar, while satisfiability would be Presburger-trivial if the conjecture
+holds.
+
+The same point can be put dynamically. Goldbach's conjecture is a $\Pi_1$ statement, so it says
+that a certain deterministic process on $\N$ never halts. Conway's FRACTRAN~\cite{Conway}
+makes such a process purely multiplicative: registers are prime exponents and each step
+multiplies by a fraction. Compiling a register machine that searches for a counterexample gives a FRACTRAN program of
+$229$ fractions, designed to halt iff Goldbach's conjecture fails. We tested it on small cases and
+bounded runs, but we have not proved the correctness of the compilation. The revision map $g$ of \S\ref{sec:revision} is a process of the same kind,
+but it acts on a finite set and is therefore eventually periodic. This is the common source
+of the barrier and of the analogous behaviour of Priest's finite collapse models of
+arithmetic~\cite{Priest}, in which the Goldbach sentence comes out both true and false and
+its true part amounts to a check below the collapse point.
+
+\subsection{Local and global}
+Corollary~\ref{cor:local} and Theorem~\ref{thm:tau} together separate local from global
+information. Validity is decided by one condition per prime $p\mid n$. In the Goldbach
+matrix every such condition is decided by the liar or by divisibility. Satisfiability of
+$\tau$ asks whether $D_n(P)$ contains a point other than the liar, and for the Goldbach
+predicate such points are units, i.e.\ global objects. In terms of
+\lean{Barrier.tau\_sat\_iff\_D}: $\tau$ is satisfiable iff $D_n(P)$ contains a point $x$ with
+$2x\ne n$. For even $n$ the liar always belongs to $D_n(P)$, and the condition reads
+$D_n(P)\neq\{n/2\}$. For odd $n$, $D_n(P)$ is empty and $\tau$ is not satisfiable.
+Both channels see $D_n(P)$ only up to the symmetry $x\mapsto ux$, $u\in(\mathbb Z/n)^\times$:
+multiplication by a unit preserves every subgroup and fixes the liar. So if
+$D_n(P')=u\,D_n(P)$, then the two matrices agree on validity and on satisfiability of $\tau$
+(\lean{taut\_unit\_invariant}, \lean{sat\_unit\_invariant}). Since $(\mathbb Z/n)^\times$
+acts transitively on the units, the channels cannot tell \emph{which} units are Goldbach
+points, only whether there is one. This is the Jevons ``type'' of $D_n(P)$ in the sense of
+\cite{Gorbatov}, Ch.~7.
+
+This mirrors the analytic picture. In the Hardy--Littlewood conjecture~\cite{HL} the number
+$r(n)$ of representations of $n$ as $p+q$ is predicted by a product of local densities, the
+singular series $\mathfrak S(n)=2C_2\prod_{p\mid n,\,p>2}\frac{p-1}{p-2}$, which depends on
+$n$ only through its prime divisors. The only local obstruction is at $p=2$, i.e.\ parity.
+Goldbach's conjecture asks whether the global count $r(n)$ is positive. Roughly speaking,
+validity in $\mathfrak M_{n+1}(P)$ sees the same kind of information as
+$\mathfrak S(n)$, and only satisfiability sees $r(n)>0$. This is an analogy, not a theorem:
+the matrices do not compute $\mathfrak S(n)$. There is also a well-known analytic barrier of
+the same flavour, Selberg's parity problem~\cite{Selberg,FI}. Sieve methods, which use only
+local (congruence) information about the primes, cannot distinguish integers with an odd
+number of prime factors from those with an even number, and so cannot by themselves
+produce Goldbach representations. Theorem~\ref{thm:barrier}(3) and
+Corollary~\ref{cor:local} are a logical counterpart: a language that sees only local data
+cannot see Goldbach pairs.
+
+\subsection{The liar}
+In {\L}ukasiewicz logic the Liar sentence takes the value $n/2$, which exists iff $n$ is
+even. Goldbach's conjecture for $n$ asks for an orbit $\{x,\sim x\}$ of the negation
+involution inside the primes; the liar orbit $\{n/2\}$ is the degenerate case $p+p$.
+Theorem~\ref{thm:main} shows that Karpenko's matrix measures \emph{reachability of the
+liar} rather than existence of prime orbits. Related phenomena, in which paradoxicality is
+governed by divisibility of periods, are studied by Hsiung~\cite{Hsiung}.
+
+\subsection{Revision periods}\label{sec:revision}
+The map $g(x)=\sim x\imp x$ is the revision map, in the sense of the revision theory of
+truth and of Hsiung~\cite{Hsiung,HsiungDesign}, of the self-referential sentence
+$\sigma\equiv(\sim\sigma\imp\sigma)$ in $\mathfrak M^G_{n+1}$: the sequence
+$x,g(x),g^{(2)}(x),\dots$ is its revision sequence from the initial value $x$.
+Theorem~\ref{thm:main} says that every revision sequence stabilises at $n$ or $0$ iff
+$n=2^k$. In general the periods are governed by the odd part of $n$.
+
+\begin{theorem}[\lean{Karpenko.revision\_reduces\_to\_odd\_part}]\label{thm:odd}
+Let $n=2^v m$ with $m$ odd. For every $x\in V_{n+1}$ there is $y\in V_{m+1}$ such that
+$g_n^{(j)}\bigl(g_n^{(2v)}(x)\bigr)=2^v\,g_m^{(j)}(y)$ for all $j\ge0$, where $g_n$ denotes
+$g$ in $\mathfrak M^G_{n+1}$. In particular the multiset of revision periods of $\sigma$
+depends only on $m$.
+\end{theorem}
+
+\begin{proof}[Sketch]
+Two steps of $g$ raise the $2$-adic valuation of a value as long as it is below $v$ (the
+argument of Section~3.2), so after $2v$ steps the value is a multiple $2^v y$. On multiples
+of $d$ with $n=dm$ one has $g_n(dy)=d\,g_m(y)$: comparisons and {\L}ukasiewicz values
+scale, and the Goldbach clause never fires, because for $d=1$ the two arguments have
+different parity and for $d\ge2$ both would have to equal the prime $d$, which forces
+$m=2$.
+\end{proof}
+
+\begin{proposition}[\lean{Karpenko.period\_formula}]\label{prop:periods}
+Let $m\ge3$ be odd and let $\langle 2\rangle$ act by multiplication on the set
+$C_m=(\mathbb Z/m\setminus\{0\})/\{\pm1\}$, whose elements we represent by
+$a\in\{1,\dots,\tfrac{m-1}{2}\}$. Besides the fixed points $0$ and $m$, the periodic orbits
+of $g_m$ correspond bijectively to the orbits $O$ of $\langle2\rangle$ on $C_m$, and the
+orbit $O$ gives a cycle of length
+\[
+|O|+\#\{a\in O:\ a>m/4\}.
+\]
+\end{proposition}
+
+\begin{proof}
+For $0<y<m$ we have $g_m(y)=2y$ if $y<m/2$ and $g_m(y)=m-y$ if $y>m/2$ (Lemma~\ref{lem:g};
+the Goldbach clause cannot fire since $m$ is odd). A ``small'' value $a<m/2$ goes to $2a$;
+if $2a<m/2$ this is again small, otherwise one more step gives the small value $m-2a$. In
+both cases the next small value is the representative of $\pm2a$, after $1$ or $2$ steps
+according as $a<m/4$ or $a>m/4$. Multiplication by $2$ is a bijection of $\mathbb Z/m$
+commuting with $\pm$, so the first-return map on small values is a permutation of $C_m$.
+Hence all small values are periodic. A large value is periodic iff it equals $2a$ for a
+small $a$ on a cycle, so it lies on that cycle.
+\end{proof}
+
+The formula was checked against direct computation of all cycles for $3\le n\le3000$, both
+with the Goldbach clause and with no number regarded as prime. For example $m=3$ gives
+periods $\{2\}$, $m=5$ gives $\{3\}$, $m=7$ gives $\{5\}$, $m=9$ gives $\{2,4\}$, and
+$m=15$ gives $\{2,3,6\}$. So the sentence $\sigma$ is ``paradoxical'' (has non-trivial
+revision periods) exactly when $n$ is not a power of $2$, and the periods are an arithmetic
+invariant of the odd part of $n$. This places Theorem~\ref{thm:main} in the setting of
+Hsiung's characterisation of paradoxicality by revision periods~\cite{Hsiung}.
+
+\begin{remark}
+The pattern ``prime power $\Rightarrow$ fixed point'' recalls P.~A.~Smith's fixed-point
+theory for $p$-group actions, and Murasugi's periodicity conditions for knots of
+prime-power period~\cite{Murasugi}. The involution $x\mapsto n-x$ on a half-system is also
+the combinatorics behind Gauss's lemma and Hirzebruch's formula for the signature of torus
+knots (\cite[Thm.~9.1]{Murasugi}). We record these as analogies only.
+\end{remark}
+
+\section{Formalisation and computation}\label{sec:formal}
+
+All statements of Section~3 are proved in Lean~4 with Mathlib~\cite{Lean,Mathlib}, file
+\texttt{LPT/Karpenko.lean}: \lean{no\_tautology}, \lean{no\_tautology\_of\_odd\_dvd},
+\lean{tautology\_pow\_two}, \lean{tautology\_iff\_pow\_two}, and
+Theorem~\ref{thm:odd} as \lean{revision\_reduces\_to\_odd\_part} (with the scaling lemma
+\lean{gv\_scale}). Proposition~\ref{prop:periods} is formalised in
+\texttt{LPT/Periods.lean}: \lean{small\_periodic} (every small value is periodic for the
+first-return map) and \lean{period\_formula}, which states
+$\mathrm{minimalPeriod}(g_m,a)=P+\#\{i<P: m<4\,r^{i}(a)\}$ with
+$P=\mathrm{minimalPeriod}(r,a)$ and $r(a)$ the small representative of $\pm2a$. Since
+$r^{i}(a)$, $i<P$, enumerates the orbit of $a$ once, this is the formula of
+Proposition~\ref{prop:periods}. Theorem~\ref{thm:barrier} is in
+\texttt{LPT/Barrier.lean}; Lemma~\ref{lem:onegen}, Lemma~\ref{lem:sub} and
+Theorem~\ref{thm:exact} are in \texttt{LPT/OneGen.lean}; Corollary~\ref{cor:local} and the
+statements about Goldbach points are in \texttt{LPT/Local.lean};
+Proposition~\ref{prop:atom3} is in \texttt{LPT/Atom3.lean}. Section~\ref{sec:clone} is in
+\texttt{LPT/Quasi.lean}, \texttt{Reduce.lean}, \texttt{Sep.lean}, \texttt{SepG.lean},
+\texttt{Equiv.lean}, \texttt{LukEq.lean}, \texttt{Trans.lean}, \texttt{Split.lean}, \texttt{GoldLuk.lean}, \texttt{PTS.lean} and \texttt{Disc4.lean}; the
+statements on conflicts and on units are in \texttt{Family.lean} and \texttt{Jevons.lean}.
+Section~\ref{sec:sat} is in
+\texttt{LPT/Satisfy.lean} (Theorem~\ref{thm:tau}, Corollary~\ref{cor:tau}),
+\texttt{LPT/Reduced.lean} (reduced products, \L o\'s for $\gamma$, Theorem~\ref{thm:ladder})
+\texttt{LPT/Depth.lean} (Theorem~\ref{thm:depth}) and \texttt{LPT/Uniform.lean}
+(Corollary~\ref{cor:noreduced} in its general form, and the non-uniformity corollary). The
+density theorem
+of~\cite{vdC,Chudakov,Estermann} is not formalised and enters only as a hypothesis, and the
+remark on embeddings is computational. The Lean sources, all scripts and their outputs, the
+ErgoAI models and an axiom audit are deposited at \url{https://github.com/Okrim-007/karpenko-goldbach-lukasiewicz-lean}, which records the
+exact versions (Lean \texttt{v4.37.0-rc1}, Mathlib revision \texttt{5fc503c}). There are no \texttt{sorry}s,
+and \texttt{\#print axioms} reports only \texttt{propext}, \texttt{Classical.choice},
+\texttt{Quot.sound}. The definition \lean{impG} is a verbatim transcription of the natural
+reading. Theorem~\ref{thm:literal} and the literal implication \lean{Literal.impL} are in
+\texttt{LPT/Literal.lean}. The table of \lean{impL} was compared with the ErgoAI and Python
+implementations of $\impG_{\mathrm{lit}}$ for all $n\le120$.
+
+Independently, an ErgoAI~\cite{Ergo} model (\texttt{karpenko.ergo}) implements
+$\impE$, $\impG_{\mathrm{lit}}$ and $\impG$ and computes, for $3\le n\le64$, the
+subalgebras generated by single values and the value of $U$. It reproduces Karpenko's
+Theorem~4 for $\impE$, agrees with Theorem~\ref{thm:literal} for $n\le64$, confirms the closure of the
+sets $S$, and verifies the explicit tautologies for $n=4,8,16$ and the ternary
+certificates for $n=16$.
+
+\section*{Acknowledgements}
+I thank the developers of Lean, Mathlib and ErgoAI. I am also grateful for the
+independent audit by ChatGPT (OpenAI, GPT-6.2), which improved the paper; the roles
+of ChatGPT and Claude are described in the AI Declaration. I declare no conflicts
+of interest.
+
+
+\appendix
+\section{Contributions, method and dependencies}\label{app:contrib}
+
+Every statement of the note belongs to exactly one of the classes below.
+
+\subsection*{New in this note} (to our knowledge; all proved, and all formalised in Lean~4)
+The answer to Karpenko's question under both readings (Theorems~\ref{thm:literal}, \ref{thm:main},
+\ref{thm:obstruction}); the exact criterion for the whole family $\mathfrak M^P_{n+1}$, its local
+form and the barrier theorem (Theorems~\ref{thm:exact}, \ref{thm:barrier}, Corollary~\ref{cor:local});
+the invariant of the atom of order $3$ (Proposition~\ref{prop:atom3}); satisfiability of the
+single formula $\tau$ as an exact encoding of Goldbach with distinct primes (Theorem~\ref{thm:tau},
+Corollary~\ref{cor:tau}); the ladder of reduced products, the depth bound, the absence of
+tautologies in reduced products over filters of infinite sets, and the non-uniformity corollary
+(Theorems~\ref{thm:ladder}, \ref{thm:depth}, Corollary~\ref{cor:noreduced}); the clone results:
+quasiprimality iff $n=2^k$, term-equivalence with $\mathfrak M^\emptyset_{n+1}$ and \L$_{n+1}$,
+and the clone inclusion (Theorems~\ref{thm:quasi}, \ref{thm:termeq}, \ref{thm:factor}); the
+absence of small possible-translations semantics (\lean{luk\_no\_small\_pts}); the conflict
+criterion for the normalised tables (\lean{Barrier.conflict\_iff}); the revision periods of
+$\sigma\equiv(\sim\sigma\imp\sigma)$ (Theorem~\ref{thm:odd}, Proposition~\ref{prop:periods}).
+
+\subsection*{Known, proved or read here in a different way}
+Karpenko's characterisation of even numbers: his matrix is $\mathfrak M^P$ with $P$ the set of all
+pairs, and Theorem~\ref{thm:exact} gives his Theorem~4. The subalgebras $S_d$ ($d\mid n$) of
+Finn's theorem appear as the levels of multiples. The one-generator reduction
+(Lemma~\ref{lem:onegen}) is a case of Kalicki's test~\cite{Kalicki50}, proved here directly for
+$\mathfrak M^P_{n+1}$; together with Euclid's algorithm by subtraction inside the matrix
+(Lemma~\ref{lem:sub}) it yields the exact criterion of Theorem~\ref{thm:exact}.
+
+\subsection*{Cited and used without proof}
+Finn's theorem, Pixley's characterisation of quasiprimality and \L o\'s's theorem. The density
+theorem of van der Corput, Chudakov and Estermann is not formalised; in Lean it enters only as
+a hypothesis of \lean{Barrier.sat\_of\_compl\_mem}.
+
+\subsection*{Corrections to the source}
+Under the literal reading, Karpenko's ``easy necessity'' is false: $n=3$ has a tautology
+(Theorem~\ref{thm:literal}). His formula $U$ is not a tautology of the literal matrix for odd
+$n$ with $5\le n\le64$ (finite check), so it does not witness the literal case. Sufficiency, which
+Karpenko left open, fails under both readings: validity does not see Goldbach pairs
+(Theorems~\ref{thm:literal}, \ref{thm:main}). The ``u'' in clause~(i) of his definition is a misprint
+for ``and''.
+
+\subsection*{Verified by computation only, within the stated bounds (not proved)}
+$U$ is a tautology of the literal matrix for every even $n\le64$; no binary invariant other
+than $R_3$ for $n\le12$ and $n=15$, and no new ternary invariant for $n\le14$; $R_3$ halves the
+number of unary term operations for $n=3,6$; Karpenko's formula for his Theorem~5, even $n\le30$;
+the $72$ fibred matrices for $n=6$; the embeddings for $8\le n<m\le120$, $n\le40$; the chromatic
+number $\lfloor\log_2(N/8)\rfloor+1$ of the conflict graph for $N\le140$; for $n=16$, no ternary
+invariant relation avoids the diagonal (with certificates). The FRACTRAN program of
+Section~\ref{sec:interp} was tested on small cases only; the correctness of its compilation is not proved.
+
+\subsection*{Computational cross-checks of proved statements}
+Theorem~\ref{thm:exact} over all $P$ for $n\le34$; Corollary~\ref{cor:local} for $12\,000$ random
+$P$, $n\le60$; Proposition~\ref{prop:periods} for $3\le n\le3000$; Theorem~\ref{thm:literal} and
+Karpenko's Theorem~4 in ErgoAI for $n\le64$. These add no logical content.
+
+\subsection*{Analogies and interpretations, not theorems}
+The readings through Nelson--Oppen combination, Presburger and B\"uchi arithmetic, Priest's
+collapse models, the Hardy--Littlewood singular series, Selberg's parity problem, Smith's
+fixed-point theory and Murasugi's periodicity conditions (Section~\ref{sec:interp}).
+
+The note states no conjectures.
+
+\subsection*{Method}
+Each of the principal new theorems was first found numerically (exhaustive search for small
+$n$, e.g.\ over all predicates $P$ for $n\le34$; cross-checked in ErgoAI) and then proved in
+Lean~4 with Mathlib. The statements that remain computational are listed above; several further
+exploratory computations were stopped at a time limit and are not used in the note.
+Every outcome counts: a proof gives a theorem; a failed proof with data gives a counterexample
+(the literal reading: $U$ fails for odd $n$ with $5\le n\le64$, which led to Theorem~\ref{thm:literal}); and a
+located failure becomes a barrier
+theorem (Theorem~\ref{thm:barrier}: the invariance that blocks any proof of Goldbach through
+validity).
+
+\subsection*{Dependencies}
+Arrows mean ``is used in''; every node uses the definition of $\mathfrak M^P_{n+1}$. Green: new;
+yellow: known, proved here; \checkmark: proved in Lean. Cited results are named in the node that
+uses them.
+\begin{center}
+\begin{tikzpicture}[font=\scriptsize, >={Stealth[length=1.6mm]},
+  base/.style={draw, align=center, text width=3.1cm, minimum height=6mm, inner sep=2pt},
+  new/.style={base, rounded corners=2mm, fill=green!15},
+  re/.style={base, rounded corners=2mm, fill=yellow!25},
+  ar/.style={->, draw=black!60}]
+\node[re]  (one)   at (0,-1.3)   {Lemma~\ref{lem:onegen}: one generator (Kalicki's test) \checkmark};
+\node[new] (sub)   at (3.6,-1.3) {Lemma~\ref{lem:sub}: Euclid by subtraction \checkmark};
+\node[new] (tau)   at (11.6,-1.3) {Thm~\ref{thm:tau}, Cor.~\ref{cor:tau}: $\tau$ satisfiable $\iff$ Goldbach (distinct primes) \checkmark};
+\node[new] (lit)   at (0,-2.6)   {Thm~\ref{thm:literal}: literal reading, $n$ even or $\Omega(n)\le2$ \checkmark};
+\node[new] (crit)  at (4.8,-2.6) {Thm~\ref{thm:exact}: exact criterion \checkmark};
+\node[re]  (keven) at (8.4,-2.6) {Karpenko's Thm~4 ($P$ = all pairs)};
+\node[new] (pow2)  at (0,-3.9)   {Thms~\ref{thm:main}, \ref{thm:obstruction}: tautology $\iff n=2^k$ \checkmark};
+\node[new] (blind) at (3.6,-3.9) {Thm~\ref{thm:barrier}: odd pairs invisible \checkmark};
+\node[new] (loc)   at (7.2,-3.9) {Cor.~\ref{cor:local}, Prop.~\ref{prop:atom3}: local form, atom of order~$3$ \checkmark};
+\node[new] (clone) at (0,-5.3)   {Thms~\ref{thm:quasi}--\ref{thm:factor}: clones (with Finn, Pixley); no small p.-t.\ semantics \checkmark};
+\node[new] (rev)   at (3.6,-5.3) {Thm~\ref{thm:odd}, Prop.~\ref{prop:periods}: revision periods \checkmark};
+\node[new] (ladder) at (11.6,-5.5) {Thms~\ref{thm:ladder}, \ref{thm:depth}, Cor.~\ref{cor:noreduced}: products, depth (with \L o\'s; density as hypothesis) \checkmark};
+\draw[ar] (one.south east)--(crit.north west); \draw[ar] (sub)--(crit);
+\draw[ar] (one)--(lit); \draw[ar] (sub.south west)--(lit.north east);
+\draw[ar] (crit.south west)--(pow2.north east); \draw[ar] (crit)--(blind);
+\draw[ar] (crit)--(loc); \draw[ar] (crit)--(keven);
+\draw[ar] (pow2)--(clone); \draw[ar] (pow2.south east)--(rev.north west);
+\draw[ar] (tau)--(ladder); \draw[ar] (blind.south east)--(ladder.west);
+\end{tikzpicture}
+\end{center}
+
+\begin{thebibliography}{99}
+\bibitem{Finn} V.~K.~Finn, \emph{On classes of functions that correspond to the $n$-valued
+logics of J.~{\L}ukasiewicz}, in: Proceedings of the Educational Institutions of the Central
+Area of the RSFSR, Section of Algebra, Mathematical Logic and Computer Science, Ivanovo, 1970
+(in Russian); cited after~\cite[Ch.~IV]{Karpenko}.
+\bibitem{Hsiung} M.~Hsiung, \emph{Boolean paradoxes and revision periods}, Studia Logica
+\textbf{105} (2017), 881--914.
+\bibitem{HsiungDesign} M.~Hsiung, \emph{Designing paradoxes: a revision-theoretic
+approach}, J. Philos. Logic \textbf{51} (2022), 739--789.
+\bibitem{Kalicki50} J.~Kalicki, \emph{A test for the existence of tautologies according to
+many-valued truth-tables}, J.~Symbolic Logic 15 (1950), 182--184.
+\bibitem{Karpenko} A.~S.~Karpenko, \emph{{\L}ukasiewicz's Logics and Prime Numbers},
+Luniver Press, Beckington, 2006.
+\bibitem{Lean} L.~de~Moura, S.~Ullrich, \emph{The Lean 4 theorem prover and programming
+language}, CADE-28, LNCS (LNAI) 12699, Springer, 2021, 625--635.
+\bibitem{Mathlib} The mathlib Community, \emph{The Lean mathematical library}, CPP 2020, ACM,
+367--381.
+\bibitem{Murasugi} K.~Murasugi, \emph{Classical knot invariants and elementary number
+theory}, in: Primes and Knots (T.~Kohno, M.~Morishita, eds.), Contemp. Math. \textbf{416},
+AMS, Providence, 2006, 167--196.
+\bibitem{PK} R.~P\"oschel, L.~A.~Kalu\v{z}nin, \emph{Funktionen- und Relationenalgebren}, Math. Reihe \textbf{67},
+Birkh\"auser, Basel, 1979.
+\bibitem{BJW} P.~T.~Bateman, C.~G.~Jockusch, A.~R.~Woods, \emph{Decidability and
+undecidability of theories with a predicate for the primes}, J. Symbolic Logic \textbf{58}
+(1993), 672--687.
+\bibitem{Robinson} J.~Robinson, \emph{Definability and decision problems in arithmetic},
+J. Symbolic Logic \textbf{14} (1949), 98--114.
+\bibitem{NO} G.~Nelson, D.~C.~Oppen, \emph{Simplification by cooperating decision procedures},
+ACM Trans. Program. Lang. Syst. \textbf{1}(2) (1979), 245--257.
+\bibitem{RS} J.~Rasga, C.~Sernadas, \emph{Decidability of Logical Theories and Their
+Combinations}, Studies in Universal Logic, Birkh\"auser, 2020.
+\bibitem{Buchi} J.~R.~B\"uchi, \emph{Weak second-order arithmetic and finite automata},
+Z. Math. Logik Grundlagen Math. \textbf{6} (1960), 66--92.
+\bibitem{BHMV} V.~Bruy\`ere, G.~Hansel, C.~Michaux, R.~Villemaire, \emph{Logic and
+$p$-recognizable sets of integers}, Bull. Belg. Math. Soc. Simon Stevin \textbf{1} (1994),
+191--238.
+\bibitem{CCGGS} W.~A.~Carnielli, M.~E.~Coniglio, D.~M.~Gabbay, P.~Gouveia, C.~Sernadas,
+\emph{Analysis and Synthesis of Logics: How to Cut and Paste Reasoning Systems}, Applied Logic
+Series~35, Springer, 2008.
+\bibitem{Gorbatov} A.~V.~Gorbatov, \emph{Kharakterizatsionnaya teoriya sinteza
+funktsional'nykh dekompozitsii v $k$-znachnykh logikakh} (Characterization theory of the
+synthesis of functional decompositions in $k$-valued logics), Fizmatlit, Moscow, 2000.
+\bibitem{Pixley} A.~F.~Pixley, \emph{The ternary discriminator function in universal algebra},
+Math. Ann. \textbf{191} (1971), 167--180.
+\bibitem{Conway} J.~H.~Conway, \emph{FRACTRAN: a simple universal programming language for
+arithmetic}, in: Open Problems in Communication and Computation (T.~M.~Cover, B.~Gopinath,
+eds.), Springer, New York, 1987, 4--26.
+\bibitem{Priest} G.~Priest, \emph{Inconsistent models of arithmetic. Part I: Finite models},
+J. Philos. Logic \textbf{26} (1997), 223--235.
+\bibitem{vdC} J.~G.~van der Corput, \emph{Sur l'hypoth\`ese de Goldbach pour presque tous
+les nombres pairs}, Acta Arith. \textbf{2} (1936), 266--290.
+\bibitem{Chudakov} N.~Tchudakoff (N.~G.~Chudakov), \emph{On the density of the set of even numbers which are
+not representable as the sum of two odd primes}, Izv. Akad. Nauk SSSR Ser. Mat. \textbf{2}:1
+(1938), 25--40 (in Russian).
+\bibitem{Estermann} T.~Estermann, \emph{On Goldbach's problem: proof that almost all even
+positive integers are sums of two primes}, Proc. London Math. Soc. (2) \textbf{44} (1938),
+307--314.
+\bibitem{MV} H.~L.~Montgomery, R.~C.~Vaughan, \emph{The exceptional set of Goldbach's
+problem}, Acta Arith. \textbf{27} (1975), 353--370.
+\bibitem{HL} G.~H.~Hardy, J.~E.~Littlewood, \emph{Some problems of `Partitio numerorum'; III:
+On the expression of a number as a sum of primes}, Acta Math. \textbf{44} (1923), 1--70.
+\bibitem{Selberg} A.~Selberg, \emph{On elementary methods in prime number theory and their
+limitations}, in: Proc. 11th Scand. Math. Congress, Trondheim 1949, Johan Grundt Tanums
+Forlag, Oslo, 1952, 13--22.
+\bibitem{FI} J.~Friedlander, H.~Iwaniec, \emph{Opera de Cribro}, AMS Colloquium Publications
+\textbf{57}, AMS, Providence, 2010.
+\bibitem{Ergo} ErgoAI Reasoner 3.0, Coherent Knowledge, open source (Apache~2.0), \url{https://github.com/ErgoAI/ErgoEngine}.
+\end{thebibliography}
+
+\end{document}

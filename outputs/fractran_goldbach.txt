@@ -1,0 +1,9 @@
+# command: python fractran_goldbach.py
+PRIMEGAME exponents of 2: [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31]
+test (n0=5, step 2): RM halt with N=11 after 6076 steps
+test (n0=5, step 2): FRACTRAN halt after 6075 steps, N-register = 11
+Goldbach machine: 169 instructions, 229 fractions, 10 registers {'A': 2, 'B': 3, 'D': 5, 'E': 7, 'N': 11, 'P': 13, 'Q': 17, 'R': 19, 'S': 23, 'T': 29}, start N = 31
+first fractions: 407/31, 451/37, 473/41, 517/43, 53/611, 59/47, 47/53, 793/59 ...
+FRACTRAN Goldbach run: running after 300000 steps; n verified up to 38
+RM Goldbach run: running after 30000000 steps; n reached 180
+# exit code: 0

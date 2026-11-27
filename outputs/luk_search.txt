@@ -1,0 +1,14 @@
+# command: python luk_search.py
+veličina 2: novih 2, ukupno 4
+veličina 3: novih 4, ukupno 8
+veličina 4: novih 12, ukupno 20
+veličina 5: novih 24, ukupno 44
+veličina 6: novih 76, ukupno 120
+veličina 7: novih 212, ukupno 332
+veličina 8: novih 614, ukupno 946
+veličina 9: novih 1844, ukupno 2790
+veličina 10: novih 5594, ukupno 8384
+veličina 11: novih 17176, ukupno 25560
+veličina 12: novih 53608, ukupno 79168
+veličina 13: novih 167670, ukupno 246838
+# exit code: 0

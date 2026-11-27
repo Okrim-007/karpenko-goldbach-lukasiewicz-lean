@@ -1,0 +1,7 @@
+[karpenko].
+[+certs16].
+[+check16].
+?C = count{?G | reachesDiag(?G)}.
+badCert(?G).
+uncovered(?A, ?B, ?C).
+\halt.

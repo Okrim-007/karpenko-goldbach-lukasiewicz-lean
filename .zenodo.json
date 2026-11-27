@@ -1,0 +1,23 @@
+{
+  "title": "Tautologies, the liar, and powers of two in a Goldbach-type Łukasiewicz matrix: Lean 4 formalisation and computations",
+  "upload_type": "software",
+  "description": "Lean 4 (Mathlib) formalisation, axiom audit, ErgoAI models and numerical scripts accompanying the paper \"Tautologies, the liar, and powers of two in a Goldbach-type Łukasiewicz matrix\" (submitted). The continuous integration rebuilds the Lean project and checks that the 72 declarations cited in the paper use only the standard axioms (propext, Classical.choice, Quot.sound) and contain no sorry.",
+  "creators": [
+    {
+      "name": "Čubrilo, Mirko",
+      "affiliation": "University of Zagreb; University North, Varaždin, Croatia"
+    }
+  ],
+  "license": "Apache-2.0",
+  "keywords": [
+    "Łukasiewicz logic",
+    "many-valued logic",
+    "Karpenko matrices",
+    "Goldbach conjecture",
+    "Lean 4",
+    "Mathlib",
+    "formal verification"
+  ],
+  "version": "v22",
+  "language": "eng"
+}

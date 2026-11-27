@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use this code or these results, please cite the paper."
+title: "Tautologies, the liar, and powers of two in a Goldbach-type Łukasiewicz matrix: Lean 4 formalisation and computations"
+authors:
+  - family-names: "Čubrilo"
+    given-names: "Mirko"
+    affiliation: "University of Zagreb; University North, Varaždin, Croatia"
+license: Apache-2.0
+repository-code: "https://github.com/Okrim-007/karpenko-goldbach-lukasiewicz-lean"
+version: "v22"
+date-released: "2026-11-24"
+preferred-citation:
+  type: article
+  title: "Tautologies, the liar, and powers of two in a Goldbach-type Łukasiewicz matrix"
+  authors:
+    - family-names: "Čubrilo"
+      given-names: "Mirko"
+  status: submitted

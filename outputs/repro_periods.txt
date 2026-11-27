@@ -1,0 +1,6 @@
+# command: python repro_periods.py 3000
+Goldbach clause: 3 <= n <= 3000, mismatches: 0
+no primes: 3 <= n <= 3000, mismatches: 0
+examples (m: set of periods): {3: [2], 5: [3], 7: [5], 9: [2, 4], 15: [2, 3, 6]}
+n with only fixed points are exactly the powers of 2: True
+# exit code: 0

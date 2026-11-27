@@ -1,0 +1,9 @@
+name = "LPT"
+defaultTargets = ["LPT"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+
+[[lean_lib]]
+name = "LPT"

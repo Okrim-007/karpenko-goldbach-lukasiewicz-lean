@@ -1,0 +1,12 @@
+[karpenko].
+contradiction(?K, ?N).
+obstructionFails(?N).
+?L = setof{?N | verdict(e, ?N, taut)}.
+?L = setof{?N | verdict(e, ?N, no_taut)}.
+?L = setof{?N | verdict(glit, ?N, taut)}.
+?L = setof{?N | verdict(glit, ?N, no_taut)}.
+?L = setof{?N | verdict(glit, ?N, open)}.
+?L = setof{?N | verdict(gnat, ?N, taut)}.
+?L = setof{?N | verdict(gnat, ?N, no_taut)}.
+?L = setof{?N | verdict(gnat, ?N, open)}.
+\halt.

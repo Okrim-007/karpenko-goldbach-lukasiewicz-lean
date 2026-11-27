@@ -1,0 +1,10 @@
+Karpenko–Goldbach matrices: Lean 4 formalisation and computations
+Copyright 2026 Mirko Čubrilo
+
+The code in this repository (lean/, numeric/, ergo/, colab/, run_numeric.sh) is licensed under
+the Apache License, Version 2.0 (see LICENSE).
+
+The manuscript in paper/ is licensed under the Creative Commons Attribution 4.0 International
+License (CC BY 4.0), https://creativecommons.org/licenses/by/4.0/.
+
+The Lean formalisation depends on Mathlib (Apache-2.0), https://github.com/leanprover-community/mathlib4.

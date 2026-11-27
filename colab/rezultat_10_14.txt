@@ -1,0 +1,10 @@
+Gold  n= 10 k=3: 0 odstupanja
+      [40 s]
+Gold  n= 11 k=3: 0 odstupanja
+      [311 s]
+Gold  n= 12 k=3: 0 odstupanja
+      [441 s]
+Gold  n= 13 k=3: 0 odstupanja
+      [1896 s]
+Gold  n= 14 k=3: 0 odstupanja
+      [2943 s]

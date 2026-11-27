@@ -1,0 +1,5 @@
+# command: python luk_equiv.py
+n=4: isti podsvemiri Ł i G: True; →G iz Ł (K=2): (5, 125, 0); →Ł iz G (K=2): (5, 3000, 0)
+n=8: isti podsvemiri Ł i G: True; →G iz Ł (K=2): (26, 2106, 0); →Ł iz G (K=2): (26, 3000, 0)
+# STOPPED after 180 s (output above is partial)
+# exit code: 124

@@ -1,0 +1,6 @@
+# command: python auto_onegen.py
+G n=8: podalgebre [0, 2, 3, 5, 9]; netrivijalni unutarnji izomorfizmi: []
+∅ n=8: podalgebre [0, 2, 3, 5, 9]; netrivijalni unutarnji izomorfizmi: []
+G n=16: podalgebre [0, 2, 3, 5, 9, 17]; netrivijalni unutarnji izomorfizmi: []
+∅ n=16: podalgebre [0, 2, 3, 5, 9, 17]; netrivijalni unutarnji izomorfizmi: []
+# exit code: 0

@@ -1,0 +1,17 @@
+/* Independent check of the ternary certificates for n = 16, using arr(gnat,...) from
+   karpenko.ergo.  A certificate is a straight-line program over ~ and ->G; ErgoAI
+   evaluates it coordinatewise on the generating triple. */
+v16(?X) :- between(0, 16, ?X)@\prolog(basics).
+
+ev(?G, ?K, ?X, ?Y, ?Z) :- step(?G, ?K, x), gen(?G, ?X, ?Y, ?Z).
+ev(?G, ?K, ?X, ?Y, ?Z) :- step(?G, ?K, neg(?I)), ev(?G, ?I, ?A, ?B, ?C),
+                          ?X \is 16 - ?A, ?Y \is 16 - ?B, ?Z \is 16 - ?C.
+ev(?G, ?K, ?X, ?Y, ?Z) :- step(?G, ?K, imp(?I, ?J)),
+                          ev(?G, ?I, ?A1, ?B1, ?C1), ev(?G, ?J, ?A2, ?B2, ?C2),
+                          arr(gnat, 16, ?A1, ?A2, ?X), arr(gnat, 16, ?B1, ?B2, ?Y),
+                          arr(gnat, 16, ?C1, ?C2, ?Z).
+
+reachesDiag(?G) :- final(?G, ?K), ev(?G, ?K, 16, 16, 16).
+badCert(?G)     :- gen(?G, ?_, ?_, ?_), \naf reachesDiag(?G).
+covered(?A, ?B, ?C)   :- gen(?_, ?A, ?B, ?C).
+uncovered(?A, ?B, ?C) :- v16(?A), v16(?B), v16(?C), \naf covered(?A, ?B, ?C).

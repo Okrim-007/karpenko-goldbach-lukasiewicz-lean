@@ -1,0 +1,38 @@
+# command: python sharpness.py 34 34
+n=34, P={(2,32)}: tautology = True  conjecture = True
+  Sg(v) without 34: []
+Goldbach matrix, 3<=n<300, mismatches with 'n = 2^k': []
+n=3: 1 predicates, counterexamples so far 0
+n=4: 2 predicates, counterexamples so far 0
+n=5: 1 predicates, counterexamples so far 0
+n=6: 4 predicates, counterexamples so far 0
+n=7: 1 predicates, counterexamples so far 0
+n=8: 8 predicates, counterexamples so far 0
+n=9: 1 predicates, counterexamples so far 0
+n=10: 16 predicates, counterexamples so far 0
+n=11: 1 predicates, counterexamples so far 0
+n=12: 32 predicates, counterexamples so far 0
+n=13: 1 predicates, counterexamples so far 0
+n=14: 64 predicates, counterexamples so far 0
+n=15: 1 predicates, counterexamples so far 0
+n=16: 128 predicates, counterexamples so far 0
+n=17: 1 predicates, counterexamples so far 0
+n=18: 256 predicates, counterexamples so far 0
+n=19: 1 predicates, counterexamples so far 0
+n=20: 512 predicates, counterexamples so far 0
+n=21: 1 predicates, counterexamples so far 0
+n=22: 1024 predicates, counterexamples so far 0
+n=23: 1 predicates, counterexamples so far 0
+n=24: 2048 predicates, counterexamples so far 0
+n=25: 1 predicates, counterexamples so far 0
+n=26: 4096 predicates, counterexamples so far 0
+n=27: 1 predicates, counterexamples so far 0
+n=28: 8192 predicates, counterexamples so far 0
+n=29: 1 predicates, counterexamples so far 0
+n=30: 16384 predicates, counterexamples so far 0
+n=31: 1 predicates, counterexamples so far 0
+n=32: 32768 predicates, counterexamples so far 0
+n=33: 1 predicates, counterexamples so far 0
+n=34: 65536 predicates, counterexamples so far 0
+counterexamples: [] total 0
+# exit code: 0

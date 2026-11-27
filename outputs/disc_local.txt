@@ -1,0 +1,19 @@
+# command: python disc_local.py
+Luk  n= 2: 4000 parova, neuspjeha 0
+G    n= 2: 4000 parova, neuspjeha 0
+∅    n= 2: 4000 parova, neuspjeha 0
+Luk  n= 3: 4000 parova, neuspjeha 0
+G    n= 3: 4000 parova, neuspjeha 179
+∅    n= 3: 4000 parova, neuspjeha 179
+Luk  n= 4: 4000 parova, neuspjeha 0
+G    n= 4: 4000 parova, neuspjeha 0
+∅    n= 4: 4000 parova, neuspjeha 0
+Luk  n= 5: 4000 parova, neuspjeha 0
+G    n= 5: 4000 parova, neuspjeha 84
+∅    n= 5: 4000 parova, neuspjeha 84
+Luk  n= 6: 4000 parova, neuspjeha 0
+G    n= 6: 4000 parova, neuspjeha 11
+∅    n= 6: 4000 parova, neuspjeha 11
+Luk  n= 8: 4000 parova, neuspjeha 0
+# STOPPED after 180 s (output above is partial)
+# exit code: 124

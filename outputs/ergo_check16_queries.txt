@@ -1,0 +1,44 @@
+
+ErgoAI Reasoner 3.0 (Philo) of 2023-05-01 (windows x64; rev: d934cd9)
+
+For basic commands:  type  \help.  then <Enter>
+Documentation:       https://github.com/ErgoAI
+
+Current folder:      C:\Users\i3\AppData\Local\Temp\ergo_run
+
+
+
+ergo> 
+Times (in seconds): elapsed = 0.098; pure CPU = 0.078
+
+Yes
+
+ergo> 
+Times (in seconds): elapsed = 27.715; pure CPU = 25.438
+
+Yes
+
+ergo> 
+Times (in seconds): elapsed = 0.328; pure CPU = 0.219
+
+Yes
+
+ergo> 
+?C = 4913
+
+1 solution(s) in 1.859 seconds; elapsed time = 2.123
+
+Yes
+
+ergo> 
+Times (in seconds): elapsed = 0.308; pure CPU = 0.250
+
+No
+
+ergo> 
+Times (in seconds): elapsed = 1.279; pure CPU = 1.172
+
+No
+
+ergo> 
+End XSB (cputime 29.42 secs, elapsetime 32.35 secs)

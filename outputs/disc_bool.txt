@@ -1,0 +1,6 @@
+# command: python disc_bool.py
+G   n= 4: B=s^N radi: True; |bazen| = 300; atomi: [[0], [1], [2], [3], [4]]
+G   n= 8: B=s^N radi: True; |bazen| = 20012; atomi: [[0], [1], [2], [3], [4], [5], [6], [7], [8]]
+G   n=16: B=s^N radi: True; |bazen| = 20075; atomi: [[0], [1], [2], [3], [4], [5], [6], [7], [8], [9], [10], [11, 13], [12], [14], [15], [16]]
+# STOPPED after 180 s (output above is partial)
+# exit code: 124

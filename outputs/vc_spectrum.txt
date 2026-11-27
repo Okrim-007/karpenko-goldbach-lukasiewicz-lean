@@ -1,0 +1,7 @@
+# command: python vc_spectrum.py
+10 F(0,0) = 7 = sum(n-x), x<n/2 Goldbach: 7
+20 F(0,0) = 30 = sum(n-x), x<n/2 Goldbach: 30
+30 F(0,0) = 59 = sum(n-x), x<n/2 Goldbach: 59
+40 F(0,0) = 89 = sum(n-x), x<n/2 Goldbach: 89
+mismatches: 0
+# exit code: 0

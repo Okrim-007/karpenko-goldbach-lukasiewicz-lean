@@ -1,0 +1,8 @@
+# command: python repro_pow2_noprime.py 2048 600
+Goldbach clause: g^(2k)(x) -> g^(2k)(x) tautology for n = 2^k <= 2048: True {2: True, 4: True, 8: True, 16: True, 32: True, 64: True, 128: True, 256: True, 512: True, 1024: True, 2048: True}
+  Lemma lem:g, 3 <= n <= 600: failures []
+  control, n not a power of 2 (3..600) where the formula is nevertheless a tautology: []
+no primes: g^(2k)(x) -> g^(2k)(x) tautology for n = 2^k <= 2048: True {2: True, 4: True, 8: True, 16: True, 32: True, 64: True, 128: True, 256: True, 512: True, 1024: True, 2048: True}
+  Lemma lem:g, 3 <= n <= 600: failures []
+  control, n not a power of 2 (3..600) where the formula is nevertheless a tautology: []
+# exit code: 0

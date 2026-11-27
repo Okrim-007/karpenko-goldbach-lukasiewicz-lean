@@ -1,0 +1,3 @@
+# command: python clone_equiv_k3.py
+# STOPPED after 180 s (output above is partial)
+# exit code: 124

@@ -1,0 +1,5 @@
+# command: python disc_converse.py
+sve  n= 6: 3000 parova, neuspjeha 0
+sve  n=10: 3000 parova, neuspjeha 0
+# STOPPED after 180 s (output above is partial)
+# exit code: 124
