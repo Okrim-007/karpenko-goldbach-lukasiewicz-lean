@@ -8,6 +8,7 @@ authors:
     affiliation: "University of Zagreb; University North, Varaždin, Croatia"
 license: Apache-2.0
 repository-code: "https://github.com/Okrim-007/karpenko-goldbach-lukasiewicz-lean"
+doi: "10.5281/zenodo.24585427"
 version: "v22"
 date-released: "2026-11-24"
 preferred-citation:
