@@ -4,6 +4,7 @@ title: "Tautologies, the liar, and powers of two in a Goldbach-type Łukasiewicz
 authors:
   - family-names: "Čubrilo"
     given-names: "Mirko"
+    orcid: "https://orcid.org/0009-0009-9398-2253"
     affiliation: "University of Zagreb; University North, Varaždin, Croatia"
 license: Apache-2.0
 repository-code: "https://github.com/Okrim-007/karpenko-goldbach-lukasiewicz-lean"
